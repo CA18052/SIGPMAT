@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -31,8 +32,10 @@ await app.register(jwt, {
 });
 await app.register(rateLimit, { global: false });
 
+const { version } = createRequire(import.meta.url)('../package.json') as { version: string };
+
 app.get('/api/health', async () => ({
-  status: 'ok', service: 'SIGPMAT API', version: '0.6.0'
+  status: 'ok', service: 'SIGPMAT API', version
 }));
 
 app.get('/api/health/db', async (request, reply) => {

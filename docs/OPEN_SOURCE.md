@@ -153,3 +153,10 @@ Fase 6, avance de este bloque de incorporación de colaboradores, 5 de 6 verific
 - [ ] Verificar la instalación con un colaborador independiente y registrar dificultades sin datos privados. La creación de issues por el mantenedor no demuestra adopción externa.
 
 Ensayo local de fase 5 con Node 24 y un archivo de fuentes de b2fcc9d. Pasaron instalación, verificación de tipos, compilación y 35 pruebas (22 del servidor y 13 de la interfaz). Se verificaron tres avisos MIT y la copia de LICENSE. Quedan pendientes la definición de versión del producto y la validación del artefacto final antes de etiquetar.
+
+### Preparación de versión · 15 de diciembre de 2026
+
+- [PR #45](https://github.com/CA18052/SIGPMAT/pull/45) integrado en 6773012. Render aprobó 12 comprobaciones públicas. El ensayo de restauración en PostgreSQL 18.7 coincidió en las 26 tablas.
+- Fase 5, rama chore/release-version. Avance local del control de versiones, 3 de 4 comprobaciones (75 %). Coinciden los dos manifiestos y los dos lockfiles, la API compilada devuelve la versión esperada y la restauración local conserva las 26 tablas. Queda verificar la versión desplegada después de integrar.
+- Se actualizaron los metadatos, server.ts, las pruebas de versión e integración, el historial y la [guía de versiones](RELEASE.md). Pasaron 23 pruebas de backend, 13 de frontend y 13 escenarios de integración en una instancia desechable. Sin cambios de dependencias ni esquema.
+- Riesgo de distribución parcial. Conservar backend/package.json junto a dist y comprobar la revisión en Render. Antes de publicar queda validar la instalación independiente y revisar el artefacto, el hito y las notas.
