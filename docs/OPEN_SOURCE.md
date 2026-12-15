@@ -8,7 +8,7 @@ El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la s
 - [x] Inventario Git. 128 archivos, 77 commits en main, 19 ramas remotas y 18 PR fusionados. No se eliminaron ramas. Revisar equivalencia de cambios antes de archivar ramas.
 - [x] Arquitectura y despliegue. React y Vite → Fastify → PostgreSQL en Neon. Render sirve la interfaz compilada y la API desde un servicio Node 24. AURA usa un proveedor configurable. Render indicaba la revisión base y GET /api/health respondió ok. Esto no valida las operaciones autenticadas.
 - [x] Dependencias. El bloqueo del backend contenía un paquete indirecto con avisos críticos de npm para Windows. La interfaz no tenía bloqueo versionado. Ver cambios propuestos abajo.
-- [x] Compilación y pruebas locales en Node 24. Backend con verificación de tipos, compilación y 14 pruebas de AURA. Frontend con compilación y 13 pruebas de sesión y Markdown. No se midió cobertura ni se validó el flujo integral.
+- [x] Compilación y pruebas locales en Node 24. Backend con verificación de tipos, compilación y 14 pruebas de AURA. Frontend con compilación y 13 pruebas de sesión y Markdown. Con --experimental-test-coverage y filtros de src, Node informó 98,59 % de líneas en tres archivos cargados de AURA (diagnostico, propuestas y proveedor) y 94,71 % en dos de interfaz (session y auraMarkdown). Estos porcentajes excluyen los archivos no cargados. No se midió cobertura global ni se validó el flujo integral.
 - [x] Revisión inicial de controles. Argon2, JWT de 15 minutos, comprobación de sesión y propuestas de AURA firmadas con caducidad. Búsqueda acotada de patrones en 284 objetos de archivo de Git sin coincidencias. No equivale a una auditoría exhaustiva.
 - [x] Comunidad y documentación. Antes de los cambios, 0 estrellas, forks, issues abiertos o cerrados, versiones publicadas y PR abiertos. Perfil comunitario de GitHub del 14 %. Sin PR fusionados de terceros en los últimos 12 meses. Adopción, paquetes dependientes, descargas y puntuaciones OpenSSF sin verificar.
 - [ ] Reproducir instalación desde cero en PostgreSQL aislado, documentando qué scripts crean estructura, cargan ejemplos o solo verifican. Probar acceso, turnos y recuperación con datos sintéticos.
@@ -21,8 +21,8 @@ El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la s
 | Rama y revisión | Archivos | Resultado local |
 | --- | --- | --- |
 | [fix/cross-spawn-7 · #19](https://github.com/CA18052/SIGPMAT/pull/19) · e43647e | backend/package-lock.json | cross-spawn 7.0.6 → 7.1.2. npm audit de un paquete crítico a cero. 14 pruebas aprobadas. CI del backend aprobada. |
-| [ci/frontend-lock · #20](https://github.com/CA18052/SIGPMAT/pull/20) · 57bf060 y 3bee9c7 | frontend/package-lock.json y .github/workflows/frontend-ci.yml | npm ci, compilación, 13 pruebas aprobadas y cero avisos de npm audit. Comparación visual pendiente. |
-| docs/oss-baseline | docs/OPEN_SOURCE.md | Registro inicial. Consultar el [historial del archivo](https://github.com/CA18052/SIGPMAT/commits/docs/oss-baseline/docs/OPEN_SOURCE.md) para identificar el commit. |
+| [ci/frontend-lock · #20](https://github.com/CA18052/SIGPMAT/pull/20) · 57bf060 y 3bee9c7 | frontend/package-lock.json y .github/workflows/frontend-ci.yml | npm ci, compilación, 13 pruebas aprobadas y cero avisos de npm audit. CI de frontend y backend aprobada. Comparación visual pendiente. |
+| [docs/oss-baseline · #21](https://github.com/CA18052/SIGPMAT/pull/21) · 8f6d961 | docs/OPEN_SOURCE.md | Registro inicial. Consultar el [historial del archivo](https://github.com/CA18052/SIGPMAT/commits/docs/oss-baseline/docs/OPEN_SOURCE.md) para identificar el commit. |
 
 Reproducir en la rama correspondiente desde la raíz, sin credenciales de producción. Se usó Node 24.24.0. La ejecución directa de Node evitó una restricción local de IPC del lanzador tsx.
 
