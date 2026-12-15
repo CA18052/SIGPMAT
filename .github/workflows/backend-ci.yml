@@ -9,6 +9,17 @@ permissions:
 jobs:
   typescript:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 3s --health-timeout 3s --health-retries 20
     defaults:
       run:
         working-directory: backend
@@ -25,5 +36,15 @@ jobs:
         run: npm run typecheck
       - name: Compilar API
         run: npm run build
-      - name: Pruebas de tickets firmados AURA
-        run: npm run test:aura
+      - name: Pruebas unitarias
+        run: npm test
+      - name: PostgreSQL temporal, reglas SQL y permisos de visitante
+        working-directory: .
+        env:
+          TEST_PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGPASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          export TEST_PGPASSWORD="$(openssl rand -hex 32)"
+          bash scripts/preparar-postgres-ci.sh
+          unset PGPASSWORD
+          npm --prefix backend run test:integration

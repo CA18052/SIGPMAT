@@ -1,0 +1,44 @@
+# Pruebas de SIGPMAT
+
+## Comprobaciones sin base de datos
+
+Usa Node 24 desde la raíz de un clon limpio. Las pruebas unitarias no necesitan credenciales.
+
+```bash
+npm --prefix backend ci
+npm --prefix frontend ci
+npm --prefix backend run typecheck
+npm --prefix backend run build
+npm --prefix frontend run build
+npm --prefix backend test
+npm --prefix frontend test
+```
+
+El backend comprueba propuestas firmadas, selección del proveedor y diagnóstico de AURA. La interfaz comprueba sesiones y tratamiento de Markdown. Una compilación correcta no sustituye las pruebas de la API.
+
+## Integración con PostgreSQL 18
+
+El flujo Backend TypeScript CI crea un servicio temporal de PostgreSQL. El script de preparación requiere una instancia **nueva, local y desechable**. Crea roles y la base sigpmat_ci, instala el esquema, ejecuta las pruebas SQL con rollback y aplica las migraciones posteriores. Nunca lo uses en un servidor compartido, en Neon ni en tu instancia habitual. Las pruebas escriben datos sintéticos que permanecen hasta retirar la instancia.
+
+Para reproducirlo, utiliza un clúster temporal ya iniciado en 127.0.0.1 con psql disponible y un puerto distinto del servidor habitual. En Bash, desde la raíz y tras compilar el backend, sustituye el puerto de ejemplo por el de ese clúster. El usuario de inicialización es postgres. Deja libre el puerto HTTP 30594.
+
+```bash
+(
+  set -eu
+  export TEST_PGPORT=55492
+  read -rsp 'Contraseña temporal de postgres: ' PGPASSWORD
+  export PGPASSWORD
+  export TEST_PGPASSWORD="$(openssl rand -hex 32)"
+  bash scripts/preparar-postgres-ci.sh
+  unset PGPASSWORD
+  npm --prefix backend run test:integration
+)
+```
+
+El proceso de prueba inicia y detiene su propia API sin cargar el archivo .env del proyecto. Comprueba la consulta anónima, el registro y sus duplicados, la lectura autenticada, las restricciones administrativas y de AURA, la ausencia de proveedor y la revocación de sesión. No llama a modelos externos. Para repetirlo utiliza un clúster temporal nuevo. Si hay un fallo revisa el primer error de psql o de Node antes de reintentar. No adjuntes registros con tokens o datos personales.
+
+Estas pruebas no certifican todas las operaciones de administración, el despliegue de Render ni la cobertura global. La [guía local](CONFIGURACION_LOCAL.md) describe el ensayo independiente de restauración.
+
+## English
+
+Run the first block with Node 24 for clean installs, builds and unit tests. The integration job requires a fresh, disposable PostgreSQL 18 cluster on localhost, psql, Bash and OpenSSL. Never use a shared or hosted database. Set the temporary port, enter its postgres password and run the second block once per cluster. The test starts a local API, creates a synthetic read-only account, checks permissions and session invalidation, then stops the API. Retire the temporary cluster afterwards.
