@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '24'
       - name: Instalar dependencias
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Compilar interfaz
         run: npm run build
       - name: Probar persistencia y expiración de sesión
