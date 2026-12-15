@@ -1,0 +1,45 @@
+name: Error reproducible / Bug report
+description: Describe un fallo con datos ficticios. Use synthetic data only.
+title: "[Error] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este formulario es público. No publiques incidentes de seguridad, credenciales, datos personales o clínicos ni registros completos.
+        This form is public. Do not post security reports, credentials, personal data, medical information or raw logs.
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Entorno / Environment
+      options:
+        - Local
+        - Demo
+        - Documentación / Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión o fecha y navegador / Version or date and browser
+      placeholder: "Commit, Node, PostgreSQL o navegador, según corresponda"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Pasos para reproducir / Reproduction steps
+      description: Indica el rol sin identificar la cuenta. Include the role without identifying the account.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado / Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Resultado observado / Actual behavior
+    validations:
+      required: true
