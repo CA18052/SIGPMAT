@@ -67,3 +67,9 @@ Los porcentajes no miden la cobertura global de la aplicación en producción. P
 La suite de integración comprueba el acceso con sesión, fechas imposibles, intervalos invertidos y el límite inclusivo de 367 días. Para el 29 de febrero de 2028 crea dos turnos abiertos con tres plazas en total y una asignación, un turno cancelado y otro a medianoche del día siguiente. Se esperan 33 % de cobertura, dos plazas pendientes y ocho plazas para el día siguiente. La fecha se determina por el inicio en America/El_Salvador.
 
 The integration suite checks authentication, calendar dates and the inclusive 367-day limit. Two open shifts on leap day have one of three slots filled (33%). Canceled slots are excluded. A shift starting at 23:00 counts only on its local start date. The eight slots starting at midnight belong to the following day.
+
+## Respuestas HTTP / HTTP responses
+
+La suite comprueba en las peticiones de la API que Cache-Control tenga el valor no-store, X-Content-Type-Options use nosniff y Referrer-Policy use no-referrer. Incluye respuestas de éxito, errores de permisos y una ruta desconocida. Fastify conserva no-cache para el HTML y una hora de caché para recursos estáticos entregados correctamente.
+
+Integration tests check the three response headers above on API successes and errors, including denied access and an unknown route. Successful static files retain their own cache policy. See the [OWASP guidance](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html).

@@ -64,6 +64,9 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
       body: JSON.stringify(body)
     });
     assert.equal(response.status, expected, path);
+    assert.equal(response.headers.get('cache-control'), 'no-store', path);
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff', path);
+    assert.equal(response.headers.get('referrer-policy'), 'no-referrer', path);
     return response.json();
   }
 
@@ -71,6 +74,10 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     const health = await request('health', 200);
     assert.equal(health.version, manifest.version);
     assert.equal(health.status, 'ok');
+  });
+
+  await t.test('La política HTTP también cubre las rutas desconocidas', async () => {
+    await request('ruta-inexistente-sigpmat', 404);
   });
 
   const carnet = 'QA00001';

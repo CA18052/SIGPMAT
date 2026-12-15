@@ -4,7 +4,7 @@ Propuesta para discutir con usuarios de prueba. Los plazos se cuentan a partir d
 
 ## Corto plazo · Primer mes
 
-1. Pedir a dos personas que instalen el sistema sin ayuda. Medir tiempo, primer error y si logran consultar turnos usando una cuenta ficticia. Priorizar los problemas repetidos.
+1. Ejecutar la [validación local](VALIDACION.md) desde un ZIP limpio. Registrar la revisión, el primer error y la consulta de turnos con una cuenta ficticia. Las observaciones de terceros son opcionales.
 2. Probar la navegación por teclado desde el registro hasta la consulta de cobertura. Revisar el foco, el aviso de errores y la lectura de totales. Consultar las [mejoras propuestas](MEJORAS.md).
 3. Verificar los avisos de la compilación y el acceso al formulario privado de seguridad. Revisar los materiales de terceros que incorpore cada contribución.
 
@@ -32,4 +32,4 @@ Se estudian como referencias. El proyecto no integra esos servicios ni presupone
 
 ## English
 
-Start with independent installation and accessibility trials. Next, test institution-specific settings and reporting using synthetic data. Only then evaluate a scheduling prototype against a manual baseline. Track uncovered positions, rule violations, hours and runtime. Keep human approval and server-side checks. These are proposals, not released features.
+Start with a clean ZIP installation and accessibility checks by the maintainer. External feedback is optional. Next, test institution-specific settings and reporting using synthetic data. Only then evaluate a scheduling prototype against a manual baseline. Track uncovered positions, rule violations, hours and runtime. Keep human approval and server-side checks. These are proposals, not released features.
