@@ -34,17 +34,17 @@ export default function RegistroPublico({
   return <div className="public-signup">
     <div className="eyebrow">CREAR CUENTA · LECTURA</div>
     <h2>Explora SIGPMAT</h2>
-    <p className="muted intro">Regístrate con tu carnet universitario para consultar personal, departamentos y turnos. Esta cuenta <strong>no permite modificar información</strong>.</p>
+    <p className="muted intro">Crea una cuenta de <strong>solo lectura</strong> para consultar personal, departamentos y turnos. Usa datos ficticios y una contraseña exclusiva para esta demo.</p>
     <form onSubmit={registrar} className="login-form">
-      <label className="field">Carnet universitario
+      <label className="field">Código de prueba
         <input required autoCapitalize="characters" autoComplete="username"
           value={carnet} maxLength={7} minLength={7} pattern="[A-Z]{2}[0-9]{5}"
           placeholder="AB12345" onChange={e=>setCarnet(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,''))}/>
-        <span className="signup-hint">Dos iniciales de tus apellidos y cinco números. Ejemplo ficticio: AB12345.</span>
+        <span className="signup-hint">Elige dos letras y cinco números. No uses tu carnet real.</span>
       </label>
-      <label className="field">Nombre para mostrar (opcional)
-        <input value={nombre} maxLength={120} placeholder="Tu nombre"
-          autoComplete="name" onChange={e=>setNombre(e.target.value)}/>
+      <label className="field">Alias de prueba (opcional)
+        <input value={nombre} maxLength={120} placeholder="Ejemplo: Visitante"
+          autoComplete="off" onChange={e=>setNombre(e.target.value)}/>
       </label>
       <label className="field">Contraseña
         <input required type="password" autoComplete="new-password" minLength={12}
@@ -61,6 +61,6 @@ export default function RegistroPublico({
       </button>
     </form>
     <button type="button" className="button ghost full" onClick={onVolver}>Volver a iniciar sesión</button>
-    <p className="signup-hint">El carnet se utiliza como nombre de usuario, pero su formato por sí solo no certifica la identidad de su titular. Para funciones administrativas, solicita una cuenta al superadministrador.</p>
+    <p className="signup-hint">Guarda el código para iniciar sesión. El registro no acredita identidad ni concede permisos administrativos.</p>
   </div>;
 }
