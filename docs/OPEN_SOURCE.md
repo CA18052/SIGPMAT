@@ -85,3 +85,9 @@ La revisión de package-lock.json encontró 170 entradas de dependencias del bac
 ## English summary
 
 Nine of ten baseline checks are documented. Rights and redistribution review remains open. The repository-wide license, branch protection and private vulnerability reporting are pending. See [testing](TESTING.md) for coverage limits. Use synthetic data only and keep private reports out of public issues.
+
+## Seguimiento después de #33
+
+- Base `4fa9604`. Se ensayaron juntos los manifiestos y archivos de bloqueo de #29 y #30 sobre esta base. En ambos paquetes pasaron instalación limpia, auditoría npm sin avisos, tipos, compilación y 31 pruebas unitarias en total. En PostgreSQL 18 desechable pasaron 20 comprobaciones SQL y 10 casos de integración. La salida de Vite fue idéntica con TypeScript 5 y 7. Este ensayo local no actualiza el estado de CI de cada PR.
+- [Controles de seguridad](../.github/workflows/security.yml) ejecuta CodeQL para JavaScript y TypeScript y muestra en Actions los indicadores de OpenSSF Scorecard. Revisar las alertas en Security y el resumen de la ejecución en main. Una ejecución exitosa confirma que terminó el análisis. Revisar las alertas por separado. N/D indica falta de evaluación. Se desactivó el envío de resultados al servicio de Scorecard. Criticality Score mide la importancia del proyecto en el ecosistema y sigue pendiente.
+- For maintainers: review CodeQL alerts in Security and Scorecard checks in the Actions summary on main. N/D means unavailable. Neither workflow requires production credentials.
