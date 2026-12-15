@@ -1,6 +1,6 @@
 # SIGPMAT · Registro de preparación para código abierto
 
-**15 de diciembre de 2026 · Fase 0 en curso · 7 de 10 comprobaciones (70 %).**
+**15 de diciembre de 2026 · Fase 0 en curso · 9 de 10 comprobaciones (90 %).**
 El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la seguridad del producto ni el avance global. Base anterior a las intervenciones [d948e31](https://github.com/CA18052/SIGPMAT/tree/d948e31621fe7aa4395f446b3e097559b6978e01). Este documento no concede una licencia.
 
 ## Evidencias y límites
@@ -12,9 +12,9 @@ El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la s
 - [x] Revisión inicial de controles. Argon2, JWT de 15 minutos, comprobación de sesión y propuestas de AURA firmadas con caducidad. Búsqueda acotada de patrones en 284 objetos de archivo de Git sin coincidencias. No equivale a una auditoría exhaustiva.
 - [x] Comunidad y documentación. Antes de los cambios, 0 estrellas, forks, issues abiertos o cerrados, versiones publicadas y PR abiertos. Perfil comunitario de GitHub del 14 %. Sin PR fusionados de terceros en los últimos 12 meses. Adopción, paquetes dependientes, descargas y puntuaciones OpenSSF sin verificar.
 - [x] Reproducir instalación desde cero en PostgreSQL aislado, documentando qué scripts crean estructura, cargan ejemplos o solo verifican. Probar acceso, turnos y recuperación con datos sintéticos.
-- [ ] Medir cobertura por módulo y verificar permisos negativos, caducidad, auditoría y límites de datos enviados a AURA sin conectar a producción.
+- [x] Medir cobertura por módulo y verificar permisos negativos, caducidad, auditoría y límites de datos enviados a AURA sin conectar a producción.
 - [ ] Completar inventario de titulares y permisos para código, documentación y recursos visuales con el equipo original de la Universidad de El Salvador. Aclarar el campo ISC de backend/package.json. Revisar avisos y atribuciones de dependencias distribuidas, incluido el uso de caniuse-lite en la cadena de compilación. No publicar licencia sin autorización.
-- [ ] Verificar configuración de seguridad de GitHub, límites gratuitos y disponibilidad de métricas externas. Registrar fuente, fecha y ausencia de datos cuando corresponda.
+- [x] Verificar configuración de seguridad de GitHub, límites gratuitos y disponibilidad de métricas externas. Registrar fuente, fecha y ausencia de datos cuando corresponda.
 
 ## Cambios propuestos y verificación
 
@@ -48,15 +48,40 @@ El 15 de diciembre de 2026, Hugo Canizales (@CA18052) confirmó que desarrolló 
 
 Esta declaración describe el trabajo del equipo. Queda pendiente verificar los permisos de redistribución de la documentación, los recursos gráficos y los componentes de terceros antes de decidir el alcance de la licencia.
 
-## Decisiones y próximos pasos
+## Seguimiento al 15 de diciembre de 2026
 
-1. Prioridad alta. Ampliar pruebas locales de roles y comprobar el tratamiento de datos de AURA sin llamar a servicios externos.
-2. Prioridad alta. Resolver derechos y documentar instalación reproducible. Mantener los permisos y datos personales fuera del repositorio público.
-3. Prioridad media. Unificar npm test, ampliar pruebas de integración y revisar la discrepancia de versiones entre salud (0.6.0), API (1.0.0) e interfaz (0.1.0). Evaluar automatización de seguridad antes de activarla.
-4. Prioridad posterior. Documentación bilingüe, plantillas, contribuciones piloto, accesibilidad e internacionalización según necesidades comprobadas.
+Corte en f3fa70d, anterior al PR que actualiza este registro. Se cuentan comprobaciones de auditoría, no garantías de seguridad. La comprobación de configuración registra el estado encontrado. Las acciones correctivas siguen pendientes cuando se indica.
 
-En cada revisión registrar fecha, SHA, PR, pruebas y resultados, riesgos, bloqueos y siguiente tarea. Repetir las mediciones desde GitHub y los registros públicos. Separar colaboradores únicos de PR, versiones de descargas y OpenSSF Scorecard (prácticas de seguridad) de Criticality Score (importancia en el ecosistema). No equiparar métricas ausentes con cero.
+| PR integrado | Commit | Cambios y evidencia |
+| --- | --- | --- |
+| [#22](https://github.com/CA18052/SIGPMAT/pull/22) | f04ca96 | Guía local y ensayo de restauración en PostgreSQL 18.7 |
+| [#23](https://github.com/CA18052/SIGPMAT/pull/23) | 4c007b7 | npm test en los dos paquetes, clúster temporal en CI y pruebas del visitante |
+| [#24](https://github.com/CA18052/SIGPMAT/pull/24) | a2f0c5f | Filtrado de AURA y recuperación del chat. Prueba en Chromium a 390 y 1440 px con proveedor simulado |
+| [#25](https://github.com/CA18052/SIGPMAT/pull/25) | 0a631c0 | Guía bilingüe, capturas y contraste de 42 rutas HTTP y 26 tablas con el código |
+| [#26](https://github.com/CA18052/SIGPMAT/pull/26) | 8e44b96 | Separación de permisos, confirmación de un uso, caducidad y eventos de auditoría en PostgreSQL desechable |
+| [#27](https://github.com/CA18052/SIGPMAT/pull/27) | b9a31e5 | Acciones fijadas por SHA, permisos de lectura, Dependabot mensual y npm audit en ambos bloqueos. La API de revisión de dependencias devolvió 403 |
+| [#28](https://github.com/CA18052/SIGPMAT/pull/28) | edaa5a5 | Formulario con datos ficticios y alias opcional. Registro y entrada verificados en dos anchos |
+| [#31](https://github.com/CA18052/SIGPMAT/pull/31) | e53056a | Formularios bilingües validados, plantilla de revisión, tres mejoras candidatas y plan de producto |
+| [#32](https://github.com/CA18052/SIGPMAT/pull/32) | f3fa70d | Tipos de Vite. El mismo código compiló con TypeScript 5.9.3 y 7.0.2 y produjo archivos idénticos |
+
+La [guía de pruebas](TESTING.md) distingue las 18 pruebas unitarias del backend, 13 de interfaz, 20 escenarios SQL y 10 subpruebas HTTP. Con archivos no cargados incluidos, c8 midió 3,87 % y 5,12 % de líneas en los conjuntos unitarios de backend y frontend respectivamente. No son porcentajes de integración. Las pruebas de IA no invocaron un proveedor real.
+
+### Métricas y controles
+
+- [Perfil de comunidad de GitHub](https://api.github.com/repos/CA18052/SIGPMAT/community/profile) del 14 % inicial al 28 %. Se observaron cero estrellas, forks, issues y releases. No hay descargas de versiones que medir. No se acreditaron dependientes, adopción, Criticality Score ni Scorecard.
+- [PR de terceros fusionados](https://github.com/CA18052/SIGPMAT/pulls?q=is%3Apr+is%3Amerged+-author%3ACA18052+merged%3A%3E%3D2025-12-15) en la ventana de doce meses al corte: cero. En cada corte ajustar la fecha, excluir bots y deduplicar autores. No contar PR en revisión como aportes aceptados.
+- La API de GitHub indicó que main estaba sin protección y los reportes privados estaban desactivados. Revisar ambos ajustes con el propietario. No publicar detalles de seguridad en issues. El conector usado no ofrece escritura de estos ajustes.
+- [GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions) usa ejecutores estándar de Linux en este repositorio público. No se habilitaron ejecutores de pago ni fusiones automáticas. El análisis npm no sustituye a CodeQL o a una auditoría completa.
+- Dependabot abrió los PR [#29](https://github.com/CA18052/SIGPMAT/pull/29) y [#30](https://github.com/CA18052/SIGPMAT/pull/30). El primero requería los tipos aportados por #32. Repetir CI sobre la base actual antes de decidir cada actualización.
+
+### Derechos y próximos pasos
+
+La revisión de package-lock.json encontró 170 entradas de dependencias del backend y 119 del frontend, contando variantes opcionales. Las declaraciones incluyen MIT, ISC, Apache-2.0, BSD-2-Clause y BSD-3-Clause. caniuse-lite figura como dependencia de desarrollo bajo CC-BY-4.0. Este inventario no establece qué archivos se redistribuyen ni certifica compatibilidad.
+
+1. Aclarar el campo ISC del paquete privado, el alcance de las autorizaciones sobre documentación y recursos gráficos, en especial equipo-realista.jpg, y las atribuciones aplicables. No publicar una licencia general sin aprobación expresa.
+2. Revisar el canal privado de seguridad y las reglas de rama antes de convocar contribuciones. Verificar cualquier cambio de dependencias en un entorno aislado.
+3. Seguir el [plan de evolución](EVOLUCION.md) y las [mejoras propuestas](MEJORAS.md). Ampliar cobertura de reportes y turnos. Aclarar la discrepancia entre las versiones de salud, backend y frontend.
 
 ## English summary
 
-Phase 0 is in progress. Seven of ten baseline checks are documented. Two merged changes address an indirect backend dependency and reproducible frontend installs. Neither changes application code. The remaining checks cover integration and privacy tests, rights and attribution, and hosted security settings and metrics. No license is granted by this document. Use synthetic data only and keep credentials and private reports out of public issues.
+Nine of ten baseline checks are documented. Rights and redistribution review remains open. The repository-wide license, branch protection and private vulnerability reporting are pending. See [testing](TESTING.md) for coverage limits. Use synthetic data only and keep private reports out of public issues.
