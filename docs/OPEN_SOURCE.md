@@ -150,7 +150,7 @@ Fase 6, avance de este bloque de incorporación de colaboradores, 5 de 6 verific
 - [x] Verificar etiquetas de pruebas y dificultad en las tres tareas.
 - [x] Agruparlas en el [hito de validación](https://github.com/CA18052/SIGPMAT/milestone/1) sin asignación ni fecha impuesta.
 - [x] Documentar cómo elegir una tarea, coordinar su alcance y preparar un PR en español e inglés.
-- [ ] Verificar la instalación con un colaborador independiente y registrar dificultades sin datos privados. La creación de issues por el mantenedor no demuestra adopción externa.
+- Opcional desde el cambio de criterio del 15 de diciembre. Recoger observaciones de colaboradores externos sobre la instalación. La creación de issues por el mantenedor no demuestra adopción externa.
 
 Ensayo local de fase 5 con Node 24 y un archivo de fuentes de b2fcc9d. Pasaron instalación, verificación de tipos, compilación y 35 pruebas (22 del servidor y 13 de la interfaz). Se verificaron tres avisos MIT y la copia de LICENSE. Quedan pendientes la definición de versión del producto y la validación del artefacto final antes de etiquetar.
 
@@ -169,3 +169,13 @@ El [PR #46](https://github.com/CA18052/SIGPMAT/pull/46) se integró en 321331a. 
 - Ensayo sobre 321331a, 3 de 4 pasos de validación del ZIP (75 %). Se cotejaron 163 archivos con Git, se compilaron y probaron ambos paquetes (23 + 13 pruebas) y se verificó la integración y restauración con 26 tablas en PostgreSQL 18.7. Queda la prueba por una persona independiente. Revisar contenido y avisos antes de compartir el artefacto definitivo.
 - Fases 6 y 9, corte anterior a este PR. La API de GitHub mostró tres issues abiertos, cero cerrados, cero estrellas, forks y versiones, y [perfil comunitario](https://api.github.com/repos/CA18052/SIGPMAT/community/profile) del 85 %. Los dos PR fusionados de otros autores en SIGPMAT correspondían a Dependabot. No se acreditó adopción externa.
 - [Scorecard](https://github.com/CA18052/SIGPMAT/actions/runs/49658730808) de main en 321331a registró 6.6/10. Criticality Score sigue sin verificar.
+
+### Validación por un único mantenedor y seguridad HTTP · 15 de diciembre de 2026
+
+El [PR #47](https://github.com/CA18052/SIGPMAT/pull/47) quedó integrado en 763594a. El ZIP de 166 archivos coincidió con Git y Render aprobó 12 comprobaciones.
+
+- Decisión del mantenedor para las fases 5 y 6. El ensayo desde un ZIP limpio sustituye el requisito anterior de reunir a otros participantes. Los registros anteriores conservan el criterio de su fecha. La colaboración externa sigue abierta y se mide aparte. No se atribuye validación a terceros ni se modifican los créditos académicos.
+- Rama security/release-checks. Se actualizaron ROADMAP, EVOLUCION, RELEASE, VALIDACION, TESTING y este registro. El [script de validación](../scripts/validar-fuentes.sh) prueba el empaquetador, extrae el ZIP y ejecuta instalación, tipos, pruebas, compilaciones y comprobación de avisos. Al ejecutar el script se usa HEAD, sin cambios locales pendientes.
+- Fase 4. En server.ts se aplican cabeceras predeterminadas antes de autenticar. La prueba de integración de visitante detectó cabeceras ausentes antes de la corrección y aprobó los 14 escenarios después. Los recursos estáticos conservan su política de caché al entregarse correctamente.
+- Bloque local de validación de fuentes, 4/4 (100 %). ZIP e integridad, pruebas y compilación de ambos paquetes (23 + 13), integración en PostgreSQL 18.7 y restauración con recuentos y huellas coincidentes en 26 tablas. El resultado corresponde a la revisión local probada. Cada versión requiere repetirlo sobre el commit seleccionado.
+- Pendientes para publicar. Comprobar la entrega HTTP de la revisión integrada y revisar alertas, materiales incluidos, cambios conocidos y alcance de la etiqueta. La validación local no certifica seguridad integral ni aptitud clínica.

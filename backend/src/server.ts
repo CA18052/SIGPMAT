@@ -25,6 +25,15 @@ if (!jwtSecret || !/^[0-9a-f]{96}$/.test(jwtSecret)) {
 }
 
 const app = Fastify({ logger: true });
+
+// Apply defaults before authentication and validation. Only successful static
+// responses replace the cache policy below.
+app.addHook('onRequest', async (_request, reply) => {
+  reply.header('Cache-Control', 'no-store');
+  reply.header('X-Content-Type-Options', 'nosniff');
+  reply.header('Referrer-Policy', 'no-referrer');
+});
+
 await app.register(jwt, {
   secret: jwtSecret,
   sign: { algorithm: 'HS256', expiresIn: '15m' },
@@ -133,7 +142,6 @@ if (process.env.NODE_ENV === 'production') {
       const contenido = await readFile(rutaArchivo);
       const extension = extname(rutaArchivo).toLowerCase();
       reply.header('Content-Type', tipos[extension] ?? 'application/octet-stream');
-      reply.header('X-Content-Type-Options', 'nosniff');
       reply.header('Cache-Control',
         rutaArchivo.endsWith('index.html') ? 'no-cache' : 'public, max-age=3600');
       return reply.send(contenido);
