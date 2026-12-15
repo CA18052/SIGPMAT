@@ -72,13 +72,35 @@ Desde otra terminal en la raíz del repositorio ejecuta lo siguiente.
 ```bash
 curl -fsS http://127.0.0.1:3001/api/health
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
 Abre http://127.0.0.1:5173. Vite reenvía /api al puerto 3001. Registra un visitante con dos letras mayúsculas y cinco dígitos ficticios, y una contraseña de prueba de al menos 12 caracteres. Inicia sesión y consulta los turnos. Una lista vacía es normal sin datos de muestra.
 
 Para escenarios administrativos existe npm run bootstrap:admin en backend. Revisa los requisitos de cada script smoke antes de usarlo. Los escenarios históricos dependen de cuentas y fechas concretas. El comando general npm test del backend sigue pendiente de configuración.
+
+## 4. Ensayar una restauración local
+
+Usa la misma instancia de desarrollo, solo con datos ficticios. En Bash ejecuta estos comandos desde un directorio privado fuera del repositorio. Conserva el respaldo en privado incluso si contiene solo cuentas de prueba. Sustituye postgres si tu administrador local tiene otro nombre. Si sigpmat_restore existe, detente y usa una base nueva con otro nombre.
+
+```bash
+(
+  set -eu
+  umask 077
+  export PGHOST=127.0.0.1 PGPORT=5432
+  copia=$(mktemp ./sigpmat.XXXXXXXX)
+  pg_dump -U sigpmat_owner -Fc -f "$copia" sigpmat_dev
+  createdb -U postgres -O sigpmat_owner sigpmat_restore
+  pg_restore -U sigpmat_owner --exit-on-error --single-transaction -d sigpmat_restore "$copia"
+  for db in sigpmat_dev sigpmat_restore; do
+    psql -X -v ON_ERROR_STOP=1 -U sigpmat_app -d "$db" -c \
+      'SELECT current_database(), (SELECT count(*) FROM sigpmat.roles) AS roles, (SELECT count(*) FROM sigpmat.usuarios) AS usuarios, (SELECT count(*) FROM sigpmat.turnos) AS turnos;'
+  done
+)
+```
+
+Compara los recuentos de ambas bases y repite la consulta de tablas. Nunca apuntes la restauración a la base original. Los recuentos son una comprobación inicial, no una validación completa de todos los datos.
 
 ## Local setup in English
 
