@@ -138,3 +138,18 @@ Nine of ten baseline checks are documented. Rights and redistribution review rem
 - Pasaron los tres flujos de CI. Render sirvió a52eea8 con 12/12 comprobaciones públicas. [LICENSE.txt](https://sigpmat-demo.onrender.com/LICENSE.txt) y [THIRD-PARTY-NOTICES.txt](https://sigpmat-demo.onrender.com/THIRD-PARTY-NOTICES.txt) respondieron HTTP 200 y coincidieron byte por byte con la compilación local.
 - Rama docs/project-record. Se enlazaron [créditos](../AUTHORS.md), [historial](../CHANGELOG.md) y [hoja de ruta](../ROADMAP.md) desde ambos README. Se actualizó el [plan técnico](EVOLUCION.md). Las referencias del historial se contrastaron con los commits de main. Los cambios siguen agrupados sin etiqueta de versión.
 - Fase 2: licencia publicada y recepción de PR abierta. El alcance se limita a los derechos disponibles sobre cada material. Antes de la primera versión, comprobar la instalación independiente, verificar avisos del artefacto elegido y revisar las condiciones de cualquier contenido adicional. Se mantiene el criterio pendiente de la fase 0.
+
+### Comunidad y ensayo de distribución · 15 de diciembre de 2026
+
+El [PR #41](https://github.com/CA18052/SIGPMAT/pull/41) se integró en b2fcc9d. En la rama docs/community-triage se actualizaron ambos README, CONTRIBUTING, ROADMAP, MEJORAS y este registro. Se añadieron enlaces al selector de issues y la [guía de publicación](RELEASE.md).
+
+Fase 6, avance de este bloque de incorporación de colaboradores, 5 de 6 verificaciones (83 %).
+
+- [x] Activar [Discussions](https://github.com/CA18052/SIGPMAT/discussions) para consultas e ideas. Los reportes sensibles siguen el [canal privado](../SECURITY.md).
+- [x] Publicar tareas con cuatro criterios de aceptación cada una. [Teclado móvil](https://github.com/CA18052/SIGPMAT/issues/42), [exportación CSV](https://github.com/CA18052/SIGPMAT/issues/43) y [concurrencia en PostgreSQL](https://github.com/CA18052/SIGPMAT/issues/44).
+- [x] Verificar etiquetas de pruebas y dificultad en las tres tareas.
+- [x] Agruparlas en el [hito de validación](https://github.com/CA18052/SIGPMAT/milestone/1) sin asignación ni fecha impuesta.
+- [x] Documentar cómo elegir una tarea, coordinar su alcance y preparar un PR en español e inglés.
+- [ ] Verificar la instalación con un colaborador independiente y registrar dificultades sin datos privados. La creación de issues por el mantenedor no demuestra adopción externa.
+
+Ensayo local de fase 5 con Node 24 y un archivo de fuentes de b2fcc9d. Pasaron instalación, verificación de tipos, compilación y 35 pruebas (22 del servidor y 13 de la interfaz). Se verificaron tres avisos MIT y la copia de LICENSE. Quedan pendientes la definición de versión del producto y la validación del artefacto final antes de etiquetar.

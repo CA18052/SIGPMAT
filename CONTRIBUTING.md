@@ -8,6 +8,9 @@
 
 ### Elige el canal
 
+- **Primera contribución.** Elige un [issue para principiantes](https://github.com/CA18052/SIGPMAT/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) o consulta el [hito de validación](https://github.com/CA18052/SIGPMAT/milestone/1). Revisa si ya hay alguien trabajando y comenta qué parte quieres cubrir antes de abrir un PR.
+- **Pregunta o idea inicial.** Usa [Q&A](https://github.com/CA18052/SIGPMAT/discussions/categories/q-a) para dudas de instalación y [Ideas](https://github.com/CA18052/SIGPMAT/discussions/categories/ideas) para explorar cambios de alcance. Ambos espacios son públicos.
+
 - **Error funcional.** Busca en los [issues](https://github.com/CA18052/SIGPMAT/issues). Si ya existe, añade únicamente información nueva. Si no, usa el [formulario de error](https://github.com/CA18052/SIGPMAT/issues/new?template=bug.yml) con la versión, los pasos, el resultado observado y el esperado.
 - **Mejora.** Consulta las [propuestas](docs/MEJORAS.md) y describe en el [formulario de mejora](https://github.com/CA18052/SIGPMAT/issues/new?template=improvement.yml) quién tiene el problema y cómo comprobar la solución.
 - **Vulnerabilidad o exposición de datos.** Sigue [SECURITY.md](SECURITY.md). No publiques detalles en issues.
@@ -30,6 +33,9 @@ Si no tienes acceso de escritura, crea un fork en GitHub y clona tu copia. Publi
 **Bug reports, proposals and pull requests are welcome.** Discuss large changes in an issue first. Contributions intentionally submitted for inclusion follow section 5 of the [Apache License 2.0](LICENSE). Submit only material you are entitled to contribute and preserve third-party notices. Flag different terms before submission and review [material provenance](docs/PROVENANCE.md#english).
 
 ### Choose a channel
+
+- **First contribution.** Pick a [good first issue](https://github.com/CA18052/SIGPMAT/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or browse the [validation milestone](https://github.com/CA18052/SIGPMAT/milestone/1). Check ongoing work and comment on the scope before opening a PR.
+- **Questions and early ideas.** Use [Q&A](https://github.com/CA18052/SIGPMAT/discussions/categories/q-a) for setup help and [Ideas](https://github.com/CA18052/SIGPMAT/discussions/categories/ideas) for open-ended proposals. Both are public.
 
 - **Bug.** Search [existing issues](https://github.com/CA18052/SIGPMAT/issues) and add new evidence to a matching report. Otherwise use the [bug form](https://github.com/CA18052/SIGPMAT/issues/new?template=bug.yml) with the version, steps, expected and actual results.
 - **Feature.** Review [proposals](docs/MEJORAS.md) and use the [feature form](https://github.com/CA18052/SIGPMAT/issues/new?template=improvement.yml) to identify the affected user and a testable outcome.

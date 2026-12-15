@@ -94,6 +94,8 @@ Consulta el [registro del proyecto](docs/OPEN_SOURCE.md) para conocer la partici
 
 ## Participación
 
+¿Primera contribución? Consulta las [tareas de validación](https://github.com/CA18052/SIGPMAT/milestone/1). Para preguntas de instalación o ideas, utiliza [Discussions](https://github.com/CA18052/SIGPMAT/discussions).
+
 Consulta la [guía de contribuciones](CONTRIBUTING.md), el [código de conducta](CODE_OF_CONDUCT.md) y el [inventario de materiales](docs/PROVENANCE.md).
 
 Para proponer una mejora o informar de un error, revisa primero las [tareas propuestas](docs/MEJORAS.md) y los [issues existentes](https://github.com/CA18052/SIGPMAT/issues). Consulta también el [plan de evolución](docs/EVOLUCION.md). Omite datos privados y reportes de seguridad de los formularios públicos. Se aceptan pull requests conforme a la guía.

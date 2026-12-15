@@ -1,8 +1,8 @@
 # Mejoras para evaluar · Proposed improvements
 
-Las propuestas siguientes son candidatas a revisión, no tareas asignadas. Antes de abrir un issue busca duplicados y confirma que el comportamiento sigue vigente en main. Usa únicamente ejemplos ficticios. Consulta la [guía de contribuciones](../CONTRIBUTING.md) antes de preparar un PR.
+Estas tareas forman parte del [hito de validación](https://github.com/CA18052/SIGPMAT/milestone/1). Consulta su estado y coordina el trabajo en el issue correspondiente antes de comenzar. Usa únicamente ejemplos ficticios. Consulta la [guía de contribuciones](../CONTRIBUTING.md) antes de preparar un PR.
 
-## 1. Principiante · Hacer reproducible la revisión del registro móvil
+## [#42](https://github.com/CA18052/SIGPMAT/issues/42) · Principiante · Hacer reproducible la revisión del registro móvil
 
 **Contexto.** El formulario de registro puede superar la altura de la pantalla de un teléfono. La captura de ejemplo no demuestra que todas las acciones sean accesibles con teclado.
 
@@ -12,7 +12,7 @@ Las propuestas siguientes son candidatas a revisión, no tareas asignadas. Antes
 
 **Aceptación.** Indicar navegador, versión, anchos de 320 y 390 px y zoom de 200 %. Verificar foco visible, orden de tabulación y ausencia de desplazamiento horizontal. Documentar cualquier fallo por separado. No publicar capturas con datos.
 
-## 2. Intermedio · Comprobar el CSV de cobertura
+## [#43](https://github.com/CA18052/SIGPMAT/issues/43) · Intermedio · Comprobar el CSV de cobertura
 
 **Contexto.** El generador de [Reportes.tsx](../frontend/src/Reportes.tsx) arma los datos y dispara una descarga en la misma función. Las pruebas unitarias de la interfaz no validan el archivo exportado.
 
@@ -22,7 +22,7 @@ Las propuestas siguientes son candidatas a revisión, no tareas asignadas. Antes
 
 **Aceptación.** Verificar codificación UTF-8 con marca inicial, delimitador, comillas, saltos de línea, total y porcentaje sin división por cero. Conservar la protección de celdas de texto. Ejecutar npm test y npm run build en frontend y abrir un archivo de prueba en una hoja de cálculo.
 
-## 3. Avanzado · Probar la asignación concurrente de la última plaza
+## [#44](https://github.com/CA18052/SIGPMAT/issues/44) · Avanzado · Probar la asignación concurrente de la última plaza
 
 **Contexto.** Los escenarios de integridad SQL comprueban reglas de negocio. Hace falta medir qué ocurre cuando dos operadores intentan ocupar la última plaza simultáneamente. No se presupone un defecto.
 
@@ -40,4 +40,4 @@ Las propuestas siguientes son candidatas a revisión, no tareas asignadas. Antes
 
 ## English
 
-Three possible tasks are a reproducible mobile keyboard walkthrough, tests for exported coverage reports and a disposable database test for concurrent assignments. Confirm scope and check for existing work before starting. Keep reports synthetic, avoid public security disclosures and review rollback steps. Read the [contribution guide](../CONTRIBUTING.md#english) before preparing a PR.
+Follow the [keyboard walkthrough](https://github.com/CA18052/SIGPMAT/issues/42), [coverage CSV tests](https://github.com/CA18052/SIGPMAT/issues/43) or [concurrent assignment test](https://github.com/CA18052/SIGPMAT/issues/44). Confirm scope and check for existing work before starting. Keep reports synthetic, avoid public security disclosures and review rollback steps. Read the [contribution guide](../CONTRIBUTING.md#english) before preparing a PR.
