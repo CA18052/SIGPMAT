@@ -1,7 +1,7 @@
 # SIGPMAT · Registro de preparación para código abierto
 
 **15 de diciembre de 2026 · Fase 0 en curso · 9 de 10 comprobaciones (90 %).**
-El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la seguridad del producto ni el avance global. Base anterior a las intervenciones [d948e31](https://github.com/CA18052/SIGPMAT/tree/d948e31621fe7aa4395f446b3e097559b6978e01). Este documento no concede una licencia.
+El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la seguridad del producto ni el avance global. Base anterior a las intervenciones [d948e31](https://github.com/CA18052/SIGPMAT/tree/d948e31621fe7aa4395f446b3e097559b6978e01). Consulta la [licencia vigente](../LICENSE). Los cortes anteriores se conservan como historial.
 
 ## Evidencias y límites
 
@@ -13,7 +13,7 @@ El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la s
 - [x] Comunidad y documentación. Antes de los cambios, 0 estrellas, forks, issues abiertos o cerrados, versiones publicadas y PR abiertos. Perfil comunitario de GitHub del 14 %. Sin PR fusionados de terceros en los últimos 12 meses. Adopción, paquetes dependientes, descargas y puntuaciones OpenSSF sin verificar.
 - [x] Reproducir instalación desde cero en PostgreSQL aislado, documentando qué scripts crean estructura, cargan ejemplos o solo verifican. Probar acceso, turnos y recuperación con datos sintéticos.
 - [x] Medir cobertura por módulo y verificar permisos negativos, caducidad, auditoría y límites de datos enviados a AURA sin conectar a producción.
-- [ ] Completar la revisión de permisos de los recursos visuales y componentes de terceros. La autoría académica se documenta más adelante. Aclarar el campo ISC de backend/package.json. Revisar avisos y atribuciones de dependencias distribuidas, incluido el uso de caniuse-lite en la cadena de compilación. No publicar licencia sin autorización.
+- [ ] Finalizar el expediente de procedencia visual y de componentes externos. Se verificaron los avisos del frontend. Queda documentar el alcance exacto de los recursos generados y los avisos de cualquier distribución que incluya dependencias instaladas del servidor.
 - [x] Verificar configuración de seguridad de GitHub, límites gratuitos y disponibilidad de métricas externas. Registrar fuente, fecha y ausencia de datos cuando corresponda.
 
 ## Cambios propuestos y verificación
@@ -46,7 +46,7 @@ Se compararon las compilaciones de 2a07acc y del PR #20. El contenido de dist co
 
 El 15 de diciembre de 2026, Hugo Canizales (@CA18052) confirmó que desarrolló todo el código de la versión académica de SIGPMAT con asistencia de inteligencia artificial. También confirmó que elaboró la documentación académica incluida en el repositorio, que los retratos ficticios fueron generados con IA y que el repositorio no incluye materiales elaborados por sus compañeros. Se reconoce la participación del equipo de la Universidad de El Salvador en las pruebas y la exposición.
 
-La declaración se refiere a los materiales académicos. Los componentes externos conservan sus propias condiciones. La licencia general sigue pendiente de autorización.
+La declaración se refiere a los materiales académicos. Los componentes externos conservan sus propias condiciones. El titular autorizó Apache 2.0 para los materiales propios.
 
 ## Seguimiento al 15 de diciembre de 2026
 
@@ -74,7 +74,7 @@ La [guía de pruebas](TESTING.md) distingue las 18 pruebas unitarias del backend
 - [GitHub Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions) usa ejecutores estándar de Linux en este repositorio público. No se habilitaron ejecutores de pago ni fusiones automáticas. El análisis npm no sustituye a CodeQL o a una auditoría completa.
 - Dependabot abrió los PR [#29](https://github.com/CA18052/SIGPMAT/pull/29) y [#30](https://github.com/CA18052/SIGPMAT/pull/30). El primero requería los tipos aportados por #32. Repetir CI sobre la base actual antes de decidir cada actualización.
 
-### Derechos y próximos pasos
+### Derechos y próximos pasos en el corte de #33
 
 La revisión de package-lock.json encontró 170 entradas de dependencias del backend y 119 del frontend, contando variantes opcionales. Las declaraciones incluyen MIT, ISC, Apache-2.0, BSD-2-Clause y BSD-3-Clause. caniuse-lite figura como dependencia de desarrollo bajo CC-BY-4.0. Este inventario no establece qué archivos se redistribuyen ni certifica compatibilidad.
 
@@ -84,7 +84,7 @@ La revisión de package-lock.json encontró 170 entradas de dependencias del bac
 
 ## English summary
 
-Nine of ten baseline checks are documented. Rights and redistribution review remains open. The repository-wide license is pending. Branch protection and private vulnerability reporting were enabled after the initial assessment. See [material provenance](PROVENANCE.md). See [testing](TESTING.md) for coverage limits. Use synthetic data only and keep private reports out of public issues.
+Nine of ten baseline checks are documented. Rights and redistribution review remains open. Apache 2.0 applies to original SIGPMAT materials. Branch protection and private vulnerability reporting were enabled after the initial assessment. See [material provenance](PROVENANCE.md). See [testing](TESTING.md) for coverage limits. Use synthetic data only and keep private reports out of public issues.
 
 ## Seguimiento después de #33
 
@@ -124,3 +124,10 @@ Nine of ten baseline checks are documented. Rights and redistribution review rem
 - [#38](https://github.com/CA18052/SIGPMAT/pull/38), a0d37e6. Perfil comunitario al 71 %, Scorecard 6.4/10 y 12/12 comprobaciones públicas en Render.
 - Rama docs/academic-authorship. Se actualizó [el inventario](PROVENANCE.md) según la aclaración del autor. Vite genera los avisos de las bibliotecas del navegador y frontend-ci.yml verifica los tres textos originales mediante frontend/scripts/check-notices.mjs. Pasaron tipos, compilación y 13 pruebas de frontend. Dos copias de prueba con avisos ausentes o incompletos fueron rechazadas. El resto del contenido de dist coincidió con a0d37e6.
 - Fase 0 en 9/10. Pendientes las condiciones aplicables a las imágenes generadas, la revisión del campo ISC y de los componentes que se redistribuyan fuera del frontend. No se adoptó una licencia general.
+
+### Licencia de SIGPMAT · 15 de diciembre de 2026
+
+- [#39](https://github.com/CA18052/SIGPMAT/pull/39), d381098. Los tres avisos de terceros se verificaron en Render. Pasaron 12/12 comprobaciones públicas.
+- Rama legal/apache-2.0. El titular autorizó [Apache 2.0](../LICENSE) para el material propio y la sustitución de ISC en el backend. Se actualizaron ambos manifiestos y sus archivos de bloqueo sin cambiar versiones de dependencias. El historial de versiones previas se conserva. El [inventario](PROVENANCE.md) recoge la declaración sobre ChatGPT y Adobe.
+- Ambos README, [CONTRIBUTING.md](../CONTRIBUTING.md) y las [propuestas](MEJORAS.md) admiten contribuciones externas. La compilación del frontend copia LICENSE y la CI comprueba su contenido junto con los avisos de terceros.
+- Pruebas locales con Node 24. Instalaciones limpias, tipos, ambas compilaciones, 22 pruebas del backend y 13 del frontend. La única diferencia en dist respecto de d381098 fue LICENSE.txt. Queda comprobar el reconocimiento de la licencia en GitHub y la entrega del archivo tras el despliegue.

@@ -86,14 +86,16 @@ La [guía de pruebas](docs/TESTING.md) explica cómo validar una cuenta de lectu
 Las credenciales de acceso a la demostración se entregan por separado. Utiliza datos ficticios para las pruebas y conserva las claves en las variables de entorno de cada instalación.
 
 
-## Estado y autoría
+## Licencia y autoría
 
-El repositorio es público. La licencia general de distribución está pendiente de revisión. Consulta el [registro del proyecto](docs/OPEN_SOURCE.md) para conocer la participación del equipo académico y las verificaciones pendientes. Esta demostración no está validada para uso clínico.
+Copyright 2026 Hugo Canizales. El código, los scripts y la documentación propios de SIGPMAT se distribuyen bajo [Apache License 2.0](LICENSE). Las dependencias conservan sus licencias. Para redistribuir el frontend, incluye `LICENSE.txt` y `THIRD-PARTY-NOTICES.txt` de la compilación. Consulta el [alcance para imágenes y materiales externos](docs/PROVENANCE.md).
+
+Consulta el [registro del proyecto](docs/OPEN_SOURCE.md) para conocer la participación del equipo académico y las verificaciones pendientes. Esta demostración no está validada para uso clínico.
 
 ## Participación
 
 Consulta la [guía de contribuciones](CONTRIBUTING.md), el [código de conducta](CODE_OF_CONDUCT.md) y el [inventario de materiales](docs/PROVENANCE.md).
 
-Para proponer una mejora o informar de un error, revisa primero las [tareas propuestas](docs/MEJORAS.md) y los [issues existentes](https://github.com/CA18052/SIGPMAT/issues). Consulta también el [plan de evolución](docs/EVOLUCION.md). Omite datos privados y reportes de seguridad de los formularios públicos. La recepción de código externo sigue pendiente de revisión de licencias.
+Para proponer una mejora o informar de un error, revisa primero las [tareas propuestas](docs/MEJORAS.md) y los [issues existentes](https://github.com/CA18052/SIGPMAT/issues). Consulta también el [plan de evolución](docs/EVOLUCION.md). Omite datos privados y reportes de seguridad de los formularios públicos. Se aceptan pull requests conforme a la guía.
 
 Para incidentes, consulta la [política de seguridad](SECURITY.md) antes de compartir información.

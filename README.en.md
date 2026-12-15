@@ -43,14 +43,16 @@ npm run dev
 
 Open http://127.0.0.1:5173. Vite forwards /api to Fastify on port 3001. If login fails, verify the database setup and check that the API is running. The public health endpoint alone does not test PostgreSQL. An empty shift list is normal before seeding data.
 
-## Project status
+## License and attribution
 
-The repository is public. A project-wide open-source license is still pending review. See the [project record](docs/OPEN_SOURCE.md) for attribution and remaining checks. The demonstration is not validated for clinical use.
+Copyright 2026 Hugo Canizales. Original SIGPMAT code, scripts and documentation are licensed under the [Apache License 2.0](LICENSE). Dependencies retain their own licenses. Distribute both `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` with the frontend build. See [image and third-party scope](docs/PROVENANCE.md#english).
+
+See the [project record](docs/OPEN_SOURCE.md) for attribution and remaining checks. The demonstration is not validated for clinical use.
 
 ## Feedback
 
 See the [contributing guide](CONTRIBUTING.md#english), [code of conduct](CODE_OF_CONDUCT.md) and [material inventory](docs/PROVENANCE.md).
 
-See the [proposed improvements](docs/MEJORAS.md), [product direction](docs/EVOLUCION.md) and [existing issues](https://github.com/CA18052/SIGPMAT/issues). Keep private information and security reports out of public forms. External code intake is pending licensing review.
+See the [proposed improvements](docs/MEJORAS.md), [product direction](docs/EVOLUCION.md) and [existing issues](https://github.com/CA18052/SIGPMAT/issues). Keep private information and security reports out of public forms. Pull requests are welcome under the contributing guide.
 
 For security concerns, read the [security policy](SECURITY.md) before sharing information.

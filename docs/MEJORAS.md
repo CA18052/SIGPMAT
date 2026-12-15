@@ -1,6 +1,6 @@
 # Mejoras para evaluar · Proposed improvements
 
-Las propuestas siguientes son candidatas a revisión, no tareas asignadas. Antes de abrir un issue busca duplicados y confirma que el comportamiento sigue vigente en main. Usa únicamente ejemplos ficticios. La licencia general y las condiciones para recibir código externo siguen pendientes.
+Las propuestas siguientes son candidatas a revisión, no tareas asignadas. Antes de abrir un issue busca duplicados y confirma que el comportamiento sigue vigente en main. Usa únicamente ejemplos ficticios. Consulta la [guía de contribuciones](../CONTRIBUTING.md) antes de preparar un PR.
 
 ## 1. Principiante · Hacer reproducible la revisión del registro móvil
 
@@ -40,4 +40,4 @@ Las propuestas siguientes son candidatas a revisión, no tareas asignadas. Antes
 
 ## English
 
-Three possible tasks are a reproducible mobile keyboard walkthrough, tests for exported coverage reports and a disposable database test for concurrent assignments. Confirm scope and check for existing work before starting. Keep reports synthetic, avoid public security disclosures and review rollback steps. External code intake is pending licensing review.
+Three possible tasks are a reproducible mobile keyboard walkthrough, tests for exported coverage reports and a disposable database test for concurrent assignments. Confirm scope and check for existing work before starting. Keep reports synthetic, avoid public security disclosures and review rollback steps. Read the [contribution guide](../CONTRIBUTING.md#english) before preparing a PR.

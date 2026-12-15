@@ -4,7 +4,7 @@
 
 ## Español
 
-**Puedes reportar errores y proponer mejoras.** La recepción de código y archivos de terceros está en pausa mientras revisamos los [derechos de distribución](docs/PROVENANCE.md). Antes de preparar un parche externo, espera la publicación de las condiciones de contribución.
+**Puedes reportar errores, proponer mejoras y enviar pull requests.** Para cambios amplios, comenta primero el alcance en un issue. Las contribuciones que envíes intencionalmente para su inclusión se rigen por la sección 5 de [Apache 2.0](LICENSE). Incluye únicamente material que puedas aportar y conserva los avisos de terceros. Si hay condiciones distintas, indícalas antes de enviar el material y consulta el [inventario](docs/PROVENANCE.md).
 
 ### Elige el canal
 
@@ -15,7 +15,9 @@
 
 Usa datos inventados. Por ejemplo, si el informe de cobertura cuenta un turno dos veces, indica la fecha local, las horas de inicio y fin y el total esperado. Omite expedientes, nombres reales, documentos de identidad, credenciales y registros completos.
 
-### Flujo para personas autorizadas
+### Cómo enviar un cambio
+
+Si no tienes acceso de escritura, crea un fork en GitHub y clona tu copia. Publica tu rama en el fork y selecciona `CA18052/SIGPMAT:main` como destino del PR. No necesitas acceso al entorno de producción.
 
 1. Parte de una copia actualizada de `main`. Crea una rama breve, por ejemplo `git switch -c test/cobertura`. Limita el cambio a un objetivo y sigue las convenciones del módulo.
 2. Con Node 24, ejecuta el bloque de comprobaciones de abajo desde la raíz de una copia limpia. Para cambios en permisos, consultas o datos, sigue las [pruebas de integración](docs/TESTING.md) en PostgreSQL 18 desechable. Nunca uses Neon compartido ni Render para ensayar escrituras.
@@ -25,7 +27,7 @@ Usa datos inventados. Por ejemplo, si el informe de cobertura cuenta un turno do
 
 ## English
 
-**Bug reports and feature proposals are welcome.** External patches and files are on hold during the [distribution rights review](docs/PROVENANCE.md). Wait for contribution terms before preparing an external patch.
+**Bug reports, proposals and pull requests are welcome.** Discuss large changes in an issue first. Contributions intentionally submitted for inclusion follow section 5 of the [Apache License 2.0](LICENSE). Submit only material you are entitled to contribute and preserve third-party notices. Flag different terms before submission and review [material provenance](docs/PROVENANCE.md#english).
 
 ### Choose a channel
 
@@ -36,7 +38,9 @@ Usa datos inventados. Por ejemplo, si el informe de cobertura cuenta un turno do
 
 Use synthetic examples. For a double-counted shift, include the local date, start and end times and expected total. Omit real names, medical records, personal identifiers, credentials and raw logs.
 
-### Authorized workflow
+### Submitting changes
+
+If you do not have write access, fork the project on GitHub and clone your fork. Push your branch to your fork and target `CA18052/SIGPMAT:main` in the PR. Production access is unnecessary.
 
 1. Start from an updated `main` and create a focused branch such as `git switch -c test/coverage`. Follow existing module conventions.
 2. Run the checks below with Node 24 from a clean repository root. For permissions, queries or data changes, run the [integration suite](docs/TESTING.md) on disposable PostgreSQL 18. Never test writes against shared Neon or Render.
@@ -55,4 +59,5 @@ npm --prefix backend test
 npm --prefix frontend test
 npm --prefix backend run build
 npm --prefix frontend run build
+node frontend/scripts/check-notices.mjs
 ```

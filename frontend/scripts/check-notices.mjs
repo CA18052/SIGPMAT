@@ -3,6 +3,13 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
   .replaceAll('\r\n', '\n').trim();
+assert.equal(read('dist/LICENSE.txt'), read('../LICENSE'), 'La licencia de SIGPMAT no coincide');
+for (const dir of ['frontend', 'backend']) {
+  const manifest = JSON.parse(read(`../${dir}/package.json`));
+  const lock = JSON.parse(read(`../${dir}/package-lock.json`));
+  assert.equal(manifest.license, 'Apache-2.0', dir);
+  assert.equal(lock.packages[''].license, manifest.license, dir);
+}
 const sections = read('dist/THIRD-PARTY-NOTICES.txt').split(/^## /m);
 for (const name of ['react', 'react-dom', 'scheduler']) {
   const { version, license } = JSON.parse(read(`node_modules/${name}/package.json`));
