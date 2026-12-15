@@ -39,6 +39,12 @@ El 15 de diciembre de 2026 se fusionaron #19 (4d29049) y #21 (2a07acc). El #20 s
 
 En una instancia local desechable de PostgreSQL 18.7 se ejecutaron los scripts 01–08, 13 y 17–19 mediante el cliente pg, omitiendo las directivas de presentación de psql. Se observaron 26 tablas y cuatro roles funcionales. La API compilada respondió con 200 en salud, 201 en registro de visitante y 200 en login, perfil y consulta de turnos. Sin muestras clínicas ni llamadas a proveedores de IA. La [guía local](CONFIGURACION_LOCAL.md) recoge la secuencia. Quedan pendientes la ejecución literal con psql, la comprobación visual y una restauración desde respaldo. La fase sigue en 6 de 10 comprobaciones.
 
+## Aportaciones al proyecto académico
+
+El 15 de diciembre de 2026, Hugo Canizales (@CA18052) confirmó que desarrolló todo el código de la versión académica de SIGPMAT con asistencia de inteligencia artificial. Los demás integrantes del equipo participaron en la documentación, las pruebas y la exposición del proyecto.
+
+Esta declaración describe el trabajo del equipo. Queda pendiente verificar los permisos de redistribución de la documentación, los recursos gráficos y los componentes de terceros antes de decidir el alcance de la licencia.
+
 ## Decisiones y próximos pasos
 
 1. Prioridad alta. Completar la revisión del #20 antes de solicitar su integración. Verificar la interfaz en aislamiento y conservar la revisión anterior para reversión. No cambiar Render ni Neon.
