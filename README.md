@@ -1,6 +1,6 @@
 # SIGPMAT
 
-[English](README.en.md) · [Arquitectura y datos](docs/ARCHITECTURE.md) · [API](docs/API.md) · [AURA](docs/AURA.md) · [Pruebas](docs/TESTING.md)
+[English](README.en.md) · [Arquitectura y datos](docs/ARCHITECTURE.md) · [API](docs/API.md) · [AURA](docs/AURA.md) · [Pruebas](docs/TESTING.md) · [Cambios](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md) · [Créditos](AUTHORS.md)
 
 **Sistema Integral de Gestión de Personal Médico y Asignación de Turnos Hospitalarios**
 

@@ -6,7 +6,7 @@ Propuesta para discutir con usuarios de prueba. Los plazos se cuentan a partir d
 
 1. Pedir a dos personas que instalen el sistema sin ayuda. Medir tiempo, primer error y si logran consultar turnos usando una cuenta ficticia. Priorizar los problemas repetidos.
 2. Probar la navegación por teclado desde el registro hasta la consulta de cobertura. Revisar el foco, el aviso de errores y la lectura de totales. Consultar las [mejoras propuestas](MEJORAS.md).
-3. Confirmar permisos de redistribución, revisar recursos gráficos y probar el canal privado de seguridad antes de invitar contribuciones.
+3. Verificar los avisos de la compilación y el acceso al formulario privado de seguridad. Revisar los materiales de terceros que incorpore cada contribución.
 
 ## Mediano plazo · Dos a tres meses
 
