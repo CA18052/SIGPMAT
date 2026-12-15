@@ -9,9 +9,10 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
+import argon2 from 'argon2';
 
 // Only the disposable local database prepared by the integration job.
-test('Visitante de lectura en PostgreSQL', { timeout: 30000 }, async t => {
+test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, async t => {
   const { TEST_PGPORT: port, TEST_PGPASSWORD: password } = process.env;
   assert.ok(port && password, 'Se requiere una instancia local de pruebas aislada');
   const db = new pg.Client({
@@ -51,10 +52,11 @@ test('Visitante de lectura en PostgreSQL', { timeout: 30000 }, async t => {
     if (attempt === 99) assert.fail('La API no respondió a tiempo');
     await delay(100);
   }
-  async function request(path, expected, token, body) {
+  async function request(path, expected, token, body, confirmation) {
     const response = await fetch(base + path, {
       method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(4000),
       headers: {
+        ...(confirmation && { 'x-sigpmat-confirmacion': confirmation }),
         ...(body && { 'content-type': 'application/json' }),
         ...(token && { authorization: 'Bearer ' + token })
       },
@@ -98,5 +100,76 @@ test('Visitante de lectura en PostgreSQL', { timeout: 30000 }, async t => {
     );
     assert.equal(update.rowCount, 1);
     await request('auth/me', 401, token);
+  });
+
+  // Una cuenta de ensayo distinta del visitante, solo en el clúster desechable.
+  const adminName = 'qa.admin';
+  const adminPassword = randomBytes(24).toString('base64url') + 'Aa1!';
+  const adminUser = await db.query(
+    `INSERT INTO sigpmat.usuarios (nombre_usuario, correo_institucional, contrasena_hash)
+     VALUES ($1, $2, $3) RETURNING id_usuario`,
+    [adminName, 'admin@example.invalid', await argon2.hash(adminPassword)]
+  );
+  await db.query(
+    `INSERT INTO sigpmat.usuario_roles (id_usuario, id_rol)
+     SELECT $1, id_rol FROM sigpmat.roles WHERE codigo = 'ADMIN_GENERAL'`,
+    [adminUser.rows[0].id_usuario]
+  );
+  const adminLogin = await request('auth/login', 200, undefined,
+    { nombre_usuario: adminName, contrasena: adminPassword });
+  const admin = adminLogin.access_token;
+  const departamento = { codigo: 'QA01', nombre: 'Departamento de prueba' };
+  const confirm = async () => {
+    const result = await request('auth/confirmar-operacion', 200, admin, {
+      metodo: 'POST', ruta: '/api/departamentos', contrasena: adminPassword
+    });
+    assert.equal(result.expira_en_segundos, 60);
+    assert.ok(result.confirmacion);
+    return result.confirmacion;
+  };
+
+  await t.test('El administrador general no recibe permisos de superadministrador', async () => {
+    const health = await request('health/db', 200, admin);
+    assert.equal(health.tables, 26);
+    await request('admin/usuarios', 403, admin);
+    await request('admin/auditoria', 403, admin);
+  });
+  await t.test('Una operación exige reautenticación y consume una única confirmación', async () => {
+    await request('departamentos', 428, admin, departamento);
+    const confirmation = await confirm();
+    await request('departamentos', 201, admin, departamento, confirmation);
+    await request('departamentos', 428, admin, departamento, confirmation);
+    assert.equal(await count('SELECT count(*)::int AS n FROM sigpmat.departamentos'), 1);
+  });
+  await t.test('La API rechaza una confirmación vencida sin crear otra fila', async () => {
+    const confirmation = await confirm();
+    const update = await db.query(
+      `UPDATE sigpmat.confirmaciones_operacion
+       SET creado_at = now() - interval '2 minutes', expira_at = now() - interval '1 minute'
+       WHERE id_usuario = $1 AND usado_at IS NULL`, [adminUser.rows[0].id_usuario]);
+    assert.equal(update.rowCount, 1);
+    await request('departamentos', 428, admin, { ...departamento, codigo: 'QA02' }, confirmation);
+    assert.equal(await count('SELECT count(*)::int AS n FROM sigpmat.departamentos'), 1);
+  });
+  await t.test('La auditoría registra altas y rechazos sin guardar contraseñas', async () => {
+    // El hook onResponse puede terminar después de la respuesta HTTP.
+    let events = [];
+    for (let retry = 0; retry < 40; retry++) {
+      const result = await db.query(
+        `SELECT ruta, resultado, codigo_http, campos_afectados
+         FROM sigpmat.auditoria_seguridad ORDER BY id_auditoria`);
+      events = result.rows;
+      if (events.filter(e => e.ruta === '/api/departamentos').length >= 4) break;
+      await delay(50);
+    }
+    assert.ok(events.some(e => e.ruta === '/api/auth/registrar' && e.codigo_http === 201));
+    assert.ok(events.some(e => e.ruta === '/api/aura/ejecutar' && e.codigo_http === 403));
+    const changes = events.filter(e => e.ruta === '/api/departamentos');
+    assert.equal(changes.filter(e => e.resultado === 'RECHAZADO' && e.codigo_http === 428).length, 3);
+    assert.equal(changes.filter(e => e.resultado === 'EXITOSO' && e.codigo_http === 201).length, 1);
+    for (const event of events) {
+      assert.ok(!event.campos_afectados.some(field => /contrasena|password|secret/i.test(field)));
+      assert.ok(!JSON.stringify(event).includes(contrasena) && !JSON.stringify(event).includes(adminPassword));
+    }
   });
 });
