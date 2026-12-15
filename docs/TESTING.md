@@ -35,10 +35,29 @@ Para reproducirlo, utiliza un clúster temporal ya iniciado en 127.0.0.1 con psq
 )
 ```
 
-El proceso de prueba inicia y detiene su propia API sin cargar el archivo .env del proyecto. Comprueba la consulta anónima, el registro y sus duplicados, la lectura autenticada, las restricciones administrativas y de AURA, la ausencia de proveedor y la revocación de sesión. No llama a modelos externos. Para repetirlo utiliza un clúster temporal nuevo. Si hay un fallo revisa el primer error de psql o de Node antes de reintentar. No adjuntes registros con tokens o datos personales.
+El proceso de prueba inicia y detiene su propia API sin cargar el archivo .env del proyecto. Comprueba la consulta anónima, el registro y sus duplicados, la lectura autenticada, las restricciones administrativas y de AURA, la ausencia de proveedor y la revocación de sesión. Con otra cuenta sintética comprueba la separación de privilegios entre administrador y superadministrador, el uso único y la caducidad de confirmaciones, y los eventos de auditoría. No llama a modelos externos. Para repetirlo utiliza un clúster temporal nuevo. Si hay un fallo revisa el primer error de psql o de Node antes de reintentar. No adjuntes registros con tokens o datos personales.
 
 Estas pruebas no certifican todas las operaciones de administración, el despliegue de Render ni la cobertura global. La [guía local](CONFIGURACION_LOCAL.md) describe el ensayo independiente de restauración.
 
 ## English
 
-Run the first block with Node 24 for clean installs, builds and unit tests. The integration job requires a fresh, disposable PostgreSQL 18 cluster on localhost, psql, Bash and OpenSSL. Never use a shared or hosted database. Set the temporary port, enter its postgres password and run the second block once per cluster. The test starts a local API, creates a synthetic read-only account, checks permissions and session invalidation, then stops the API. Retire the temporary cluster afterwards.
+Run the first block with Node 24 for clean installs, builds and unit tests. The integration job requires a fresh, disposable PostgreSQL 18 cluster on localhost, psql, Bash and OpenSSL. Never use a shared or hosted database. Set the temporary port, enter its postgres password and run the second block once per cluster. The test starts a local API, creates a synthetic read-only account, checks permissions and session invalidation, validates one-time confirmations and audit events with a separate admin account, then stops the API. Retire the temporary cluster afterwards.
+
+
+## Cobertura unitaria de referencia
+
+En la revisión a2f0c5f se usó c8 12.0.0 con todos los archivos TypeScript de src, incluidos los no cargados y los scripts del backend. Resultados locales de líneas, sin agregar la ejecución del servidor de integración en un proceso separado ni la navegación de Chromium.
+
+| Paquete | Archivos | Líneas cubiertas / total | Porcentaje |
+| --- | ---: | ---: | ---: |
+| backend | 26 | 177 / 4562 | 3,87 % |
+| frontend | 17 | 161 / 3144 | 5,12 % |
+
+Para repetir la medición con c8 12 disponible en el PATH, ejecuta desde la raíz los comandos siguientes. El informe incluye archivos con cero líneas ejecutadas. Compara solo mediciones con los mismos filtros y versiones.
+
+```bash
+(cd backend && c8 --all --src src --include 'src/**/*.ts' --include 'src/**/*.tsx' --reporter=text node --import tsx --test tests/*.test.ts)
+(cd frontend && c8 --all --src src --include 'src/**/*.ts' --include 'src/**/*.tsx' --reporter=text node --test tests/*.test.mjs)
+```
+
+Los porcentajes no miden la cobertura global de la aplicación en producción. Prioriza las reglas de negocio y los límites de autorización sobre el aumento de un porcentaje aislado.
