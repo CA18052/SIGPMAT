@@ -1,6 +1,6 @@
 # SIGPMAT
 
-[Español](README.md) · [Demo](https://sigpmat-demo.onrender.com/) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Testing](docs/TESTING.md)
+[Español](README.md) · [Demo](https://sigpmat-demo.onrender.com/) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Testing](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md#english) · [Credits](AUTHORS.md#english)
 
 SIGPMAT is a Spanish-language application for hospital staff and shift management. It was developed for Software Analysis and Design II at the University of El Salvador, Facultad Multidisciplinaria de Occidente. This academic demonstration uses synthetic data. Do not enter real employee or patient information.
 
