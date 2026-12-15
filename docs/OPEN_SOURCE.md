@@ -13,7 +13,7 @@ El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la s
 - [x] Comunidad y documentación. Antes de los cambios, 0 estrellas, forks, issues abiertos o cerrados, versiones publicadas y PR abiertos. Perfil comunitario de GitHub del 14 %. Sin PR fusionados de terceros en los últimos 12 meses. Adopción, paquetes dependientes, descargas y puntuaciones OpenSSF sin verificar.
 - [x] Reproducir instalación desde cero en PostgreSQL aislado, documentando qué scripts crean estructura, cargan ejemplos o solo verifican. Probar acceso, turnos y recuperación con datos sintéticos.
 - [x] Medir cobertura por módulo y verificar permisos negativos, caducidad, auditoría y límites de datos enviados a AURA sin conectar a producción.
-- [ ] Completar inventario de titulares y permisos para código, documentación y recursos visuales con el equipo original de la Universidad de El Salvador. Aclarar el campo ISC de backend/package.json. Revisar avisos y atribuciones de dependencias distribuidas, incluido el uso de caniuse-lite en la cadena de compilación. No publicar licencia sin autorización.
+- [ ] Completar la revisión de permisos de los recursos visuales y componentes de terceros. La autoría académica se documenta más adelante. Aclarar el campo ISC de backend/package.json. Revisar avisos y atribuciones de dependencias distribuidas, incluido el uso de caniuse-lite en la cadena de compilación. No publicar licencia sin autorización.
 - [x] Verificar configuración de seguridad de GitHub, límites gratuitos y disponibilidad de métricas externas. Registrar fuente, fecha y ausencia de datos cuando corresponda.
 
 ## Cambios propuestos y verificación
@@ -44,9 +44,9 @@ Se compararon las compilaciones de 2a07acc y del PR #20. El contenido de dist co
 
 ## Aportaciones al proyecto académico
 
-El 15 de diciembre de 2026, Hugo Canizales (@CA18052) confirmó que desarrolló todo el código de la versión académica de SIGPMAT con asistencia de inteligencia artificial. Los demás integrantes del equipo participaron en la documentación, las pruebas y la exposición del proyecto.
+El 15 de diciembre de 2026, Hugo Canizales (@CA18052) confirmó que desarrolló todo el código de la versión académica de SIGPMAT con asistencia de inteligencia artificial. También confirmó que elaboró la documentación académica incluida en el repositorio, que los retratos ficticios fueron generados con IA y que el repositorio no incluye materiales elaborados por sus compañeros. Se reconoce la participación del equipo de la Universidad de El Salvador en las pruebas y la exposición.
 
-Esta declaración describe el trabajo del equipo. Queda pendiente verificar los permisos de redistribución de la documentación, los recursos gráficos y los componentes de terceros antes de decidir el alcance de la licencia.
+La declaración se refiere a los materiales académicos. Los componentes externos conservan sus propias condiciones. La licencia general sigue pendiente de autorización.
 
 ## Seguimiento al 15 de diciembre de 2026
 
@@ -118,3 +118,9 @@ Nine of ten baseline checks are documented. Rights and redistribution review rem
 - [#37](https://github.com/CA18052/SIGPMAT/pull/37) se integró como dfba73b con la protección activa. CodeQL cerró la alerta como corregida. Render sirvió el commit con 12/12 comprobaciones públicas. [Scorecard](https://github.com/CA18052/SIGPMAT/actions/runs/49593176240) registró 6.4/10. Criticality Score sigue pendiente.
 - Rama docs/community-guidelines. Se enlazaron [CONTRIBUTING.md](../CONTRIBUTING.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) y [PROVENANCE.md](PROVENANCE.md) desde ambos README. Se corrigió la descripción de los retratos en DEMO_EL_SALVADOR_2026.md. Los ocho comandos de la guía pasaron con Node 24, 22 pruebas del backend y 13 del frontend. Los retratos compilados coincidieron con los originales.
 - Fase 0 en 9/10. Se aceptan informes y propuestas. Siguen pendientes los permisos por material, la decisión sobre ISC y la autorización de la licencia general antes de recibir código externo.
+
+### Autoría y avisos de dependencias · 15 de diciembre de 2026
+
+- [#38](https://github.com/CA18052/SIGPMAT/pull/38), a0d37e6. Perfil comunitario al 71 %, Scorecard 6.4/10 y 12/12 comprobaciones públicas en Render.
+- Rama docs/academic-authorship. Se actualizó [el inventario](PROVENANCE.md) según la aclaración del autor. Vite genera los avisos de las bibliotecas del navegador y frontend-ci.yml verifica los tres textos originales mediante frontend/scripts/check-notices.mjs. Pasaron tipos, compilación y 13 pruebas de frontend. Dos copias de prueba con avisos ausentes o incompletos fueron rechazadas. El resto del contenido de dist coincidió con a0d37e6.
+- Fase 0 en 9/10. Pendientes las condiciones aplicables a las imágenes generadas, la revisión del campo ISC y de los componentes que se redistribuyan fuera del frontend. No se adoptó una licencia general.
