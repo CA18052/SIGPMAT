@@ -12,6 +12,14 @@ Usamos un subconjunto de [SemVer](https://semver.org/lang/es/). Mientras la vers
 
 Para preparar el siguiente número, en una rama limpia ejecuta `npm --prefix backend version NUMERO --no-git-tag-version` y el mismo comando para frontend sustituyendo NUMERO por el valor elegido. Revisa los cuatro JSON, ejecuta las pruebas y abre un PR. No incluyas cambios de dependencias en ese PR. La prueba de coherencia necesita el árbol completo del repositorio.
 
+### Paquete para revisión independiente
+
+Desde la raíz de un clon con Node 24 y Git, revisa `git status --short` y confirma la revisión con `git log -1`. Ejecuta `node --test scripts/paquete-fuentes.test.mjs` y después `node scripts/paquete-fuentes.mjs`. La salida indica la carpeta temporal, la versión, el commit, el recuento de archivos y el SHA-256. Guarda el ZIP y su archivo .sha256 antes de limpiar la carpeta temporal.
+
+El ZIP usa el commit HEAD completo. Los cambios locales sin confirmar quedan fuera. El control de rutas rechaza, entre otros, enlaces simbólicos, dependencias instaladas, archivos .env salvo la plantilla del backend y respaldos .dump. No analiza el contenido en busca de secretos. Revisa el inventario y las alertas antes de distribuir. El resumen SHA-256 comprueba la integridad si se compara con un valor de confianza. No acredita autoría.
+
+En la carpeta de salida usa `sha256sum -c SIGPMAT-*.zip.sha256` en Linux o `shasum -a 256 -c SIGPMAT-*.zip.sha256` en macOS. En PowerShell usa `Get-FileHash -Algorithm SHA256 .\SIGPMAT-*.zip` y compara el resultado. Extrae el ZIP en una carpeta vacía y sigue la [prueba independiente](VALIDACION.md). El ZIP de desarrollo se distingue de los archivos automáticos de GitHub, que pueden tener otro resumen.
+
 ### Ensayo sin publicar
 
 Desde la raíz, con Bash, Git y Node 24, selecciona el commit que se va a evaluar. El bloque usa HEAD, extrae únicamente archivos versionados en un directorio temporal y deja allí los resultados. Revisa el contenido del archivo antes de distribuir. No incluyas archivos de entorno locales, credenciales ni respaldos.
@@ -50,5 +58,7 @@ Desde la raíz, con Bash, Git y Node 24, selecciona el commit que se va a evalua
 ## English
 
 The backend manifest supplies the product version at startup. Ship it alongside dist. The frontend manifest and both lockfiles must match. Both npm packages stay private. Development starts at 0.7.0-dev.0 after the previous health value of 0.6.0. Use the Git SHA to distinguish builds. During 0.x, bump minor for features or breaking changes and patch for compatible fixes. Document breaking changes. Use -dev.N for development, -rc.N for candidates and an immutable v-prefixed tag matching the published version. Run the npm version command above for both packages on a branch, review the four JSON files and test the whole checkout.
+
+For a source ZIP, run `node --test scripts/paquete-fuentes.test.mjs` and `node scripts/paquete-fuentes.mjs` in a Git checkout. Save the temporary ZIP and its checksum. Only HEAD is packaged. Filename checks cannot detect secrets inside files. Review contents and compare SHA-256 with a trusted value before extraction. Use the [independent setup form](VALIDACION.md#english).
 
 The Bash block above tests a source archive of HEAD in a temporary directory with Node 24. It does not tag or publish. Record the exact commit and CI results. Check independent setup, integration tests and restoration with disposable PostgreSQL. Review migration rollback, unresolved milestone items, security alerts and distribution notices. Document known limitations and breaking changes. Verify the deployed revision with the public checks. Agree on release scope, date and version first, including how the product version relates to the frontend, backend and health response.
