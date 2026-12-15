@@ -89,3 +89,7 @@ Las credenciales de acceso a la demostración se entregan por separado. Utiliza 
 ## Estado y autoría
 
 El repositorio es público. La licencia general de distribución está pendiente de revisión. Consulta el [registro del proyecto](docs/OPEN_SOURCE.md) para conocer la participación del equipo académico y las verificaciones pendientes. Esta demostración no está validada para uso clínico.
+
+## Participación
+
+Para proponer una mejora o informar de un error, revisa primero las [tareas propuestas](docs/MEJORAS.md) y los [issues existentes](https://github.com/CA18052/SIGPMAT/issues). Consulta también el [plan de evolución](docs/EVOLUCION.md). Omite datos privados y reportes de seguridad de los formularios públicos. La recepción de código externo sigue pendiente de revisión de licencias.
