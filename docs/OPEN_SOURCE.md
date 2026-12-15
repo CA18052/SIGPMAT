@@ -1,0 +1,47 @@
+# SIGPMAT · Registro de preparación para código abierto
+
+**15 de diciembre de 2026 · Fase 0 en curso · 6 de 10 comprobaciones (60 %).**
+El porcentaje cuenta comprobaciones de esta fase con el mismo peso. No mide la seguridad del producto ni el avance global. Base anterior a las intervenciones [d948e31](https://github.com/CA18052/SIGPMAT/tree/d948e31621fe7aa4395f446b3e097559b6978e01). Este documento no concede una licencia.
+
+## Evidencias y límites
+
+- [x] Inventario Git. 128 archivos, 77 commits en main, 19 ramas remotas y 18 PR fusionados. No se eliminaron ramas. Revisar equivalencia de cambios antes de archivar ramas.
+- [x] Arquitectura y despliegue. React y Vite → Fastify → PostgreSQL en Neon. Render sirve la interfaz compilada y la API desde un servicio Node 24. AURA usa un proveedor configurable. Render indicaba la revisión base y GET /api/health respondió ok. Esto no valida las operaciones autenticadas.
+- [x] Dependencias. El bloqueo del backend contenía un paquete indirecto con avisos críticos de npm para Windows. La interfaz no tenía bloqueo versionado. Ver cambios propuestos abajo.
+- [x] Compilación y pruebas locales en Node 24. Backend con verificación de tipos, compilación y 14 pruebas de AURA. Frontend con compilación y 13 pruebas de sesión y Markdown. Con --experimental-test-coverage y filtros de src, Node informó 98,59 % de líneas en tres archivos cargados de AURA (diagnostico, propuestas y proveedor) y 94,71 % en dos de interfaz (session y auraMarkdown). Estos porcentajes excluyen los archivos no cargados. No se midió cobertura global ni se validó el flujo integral.
+- [x] Revisión inicial de controles. Argon2, JWT de 15 minutos, comprobación de sesión y propuestas de AURA firmadas con caducidad. Búsqueda acotada de patrones en 284 objetos de archivo de Git sin coincidencias. No equivale a una auditoría exhaustiva.
+- [x] Comunidad y documentación. Antes de los cambios, 0 estrellas, forks, issues abiertos o cerrados, versiones publicadas y PR abiertos. Perfil comunitario de GitHub del 14 %. Sin PR fusionados de terceros en los últimos 12 meses. Adopción, paquetes dependientes, descargas y puntuaciones OpenSSF sin verificar.
+- [ ] Reproducir instalación desde cero en PostgreSQL aislado, documentando qué scripts crean estructura, cargan ejemplos o solo verifican. Probar acceso, turnos y recuperación con datos sintéticos.
+- [ ] Medir cobertura por módulo y verificar permisos negativos, caducidad, auditoría y límites de datos enviados a AURA sin conectar a producción.
+- [ ] Completar inventario de titulares y permisos para código, documentación y recursos visuales con el equipo original de la Universidad de El Salvador. Aclarar el campo ISC de backend/package.json. Revisar avisos y atribuciones de dependencias distribuidas, incluido el uso de caniuse-lite en la cadena de compilación. No publicar licencia sin autorización.
+- [ ] Verificar configuración de seguridad de GitHub, límites gratuitos y disponibilidad de métricas externas. Registrar fuente, fecha y ausencia de datos cuando corresponda.
+
+## Cambios propuestos y verificación
+
+| Rama y revisión | Archivos | Resultado local |
+| --- | --- | --- |
+| [fix/cross-spawn-7 · #19](https://github.com/CA18052/SIGPMAT/pull/19) · e43647e | backend/package-lock.json | cross-spawn 7.0.6 → 7.1.2. npm audit de un paquete crítico a cero. 14 pruebas aprobadas. CI del backend aprobada. |
+| [ci/frontend-lock · #20](https://github.com/CA18052/SIGPMAT/pull/20) · 57bf060 y 3bee9c7 | frontend/package-lock.json y .github/workflows/frontend-ci.yml | npm ci, compilación, 13 pruebas aprobadas y cero avisos de npm audit. CI de frontend y backend aprobada. Comparación visual pendiente. |
+| [docs/oss-baseline · #21](https://github.com/CA18052/SIGPMAT/pull/21) · 8f6d961 | docs/OPEN_SOURCE.md | Registro inicial. Consultar el [historial del archivo](https://github.com/CA18052/SIGPMAT/commits/docs/oss-baseline/docs/OPEN_SOURCE.md) para identificar el commit. |
+
+Reproducir en la rama correspondiente desde la raíz, sin credenciales de producción. Se usó Node 24.24.0. La ejecución directa de Node evitó una restricción local de IPC del lanzador tsx.
+
+```sh
+# PR 19
+(cd backend && npm ci --ignore-scripts && npm audit && npm run typecheck && npm run build && node --import tsx --test tests/*.ts)
+# PR 20
+(cd frontend && npm ci --ignore-scripts && npm audit && npm run build && node --test tests/*.mjs)
+```
+
+## Decisiones y próximos pasos
+
+1. Prioridad alta. Revisar los dos PR por separado. No fusionar sin aprobación. Verificar la interfaz en aislamiento y conservar la revisión anterior para reversión. No cambiar Render ni Neon.
+2. Prioridad alta. Resolver derechos y documentar instalación reproducible. Mantener los permisos y datos personales fuera del repositorio público.
+3. Prioridad media. Unificar npm test, ampliar pruebas de integración y revisar la discrepancia de versiones entre salud (0.6.0), API (1.0.0) e interfaz (0.1.0). Evaluar automatización de seguridad antes de activarla.
+4. Prioridad posterior. Documentación bilingüe, plantillas, contribuciones piloto, accesibilidad e internacionalización según necesidades comprobadas.
+
+En cada revisión registrar fecha, SHA, PR, pruebas y resultados, riesgos, bloqueos y siguiente tarea. Repetir las mediciones desde GitHub y los registros públicos. Separar colaboradores únicos de PR, versiones de descargas y OpenSSF Scorecard (prácticas de seguridad) de Criticality Score (importancia en el ecosistema). No equiparar métricas ausentes con cero.
+
+## English summary
+
+Phase 0 is in progress. Six of ten baseline checks are documented. Two independent draft changes address an indirect backend dependency and reproducible frontend installs. Neither changes application code. The remaining checks cover isolated database setup, integration and privacy tests, rights and attribution, and hosted security settings and metrics. No license is granted by this document. Use synthetic data only and keep credentials and private reports out of public issues.
