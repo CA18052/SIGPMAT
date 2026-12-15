@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: "Consultas de instalación y uso / Setup and usage questions"
+    url: https://github.com/CA18052/SIGPMAT/discussions/categories/q-a
+    about: "Pregunta con datos ficticios y sin credenciales. Use synthetic examples and omit credentials."
+  - name: "Ideas para discutir / Ideas for discussion"
+    url: https://github.com/CA18052/SIGPMAT/discussions/categories/ideas
+    about: "Consulta al equipo antes de concretar una propuesta. Discuss the need before drafting a feature request."
+  - name: "Reporte privado de seguridad / Private vulnerability report"
+    url: https://github.com/CA18052/SIGPMAT/security/advisories/new
+    about: "Usa el formulario privado para comunicar vulnerabilidades. Keep security details out of public issues."

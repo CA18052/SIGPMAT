@@ -51,6 +51,8 @@ See the [project record](docs/OPEN_SOURCE.md) for attribution and remaining chec
 
 ## Feedback
 
+For a first contribution, see the [validation milestone](https://github.com/CA18052/SIGPMAT/milestone/1). Ask setup questions or share ideas in [Discussions](https://github.com/CA18052/SIGPMAT/discussions).
+
 See the [contributing guide](CONTRIBUTING.md#english), [code of conduct](CODE_OF_CONDUCT.md) and [material inventory](docs/PROVENANCE.md).
 
 See the [proposed improvements](docs/MEJORAS.md), [product direction](docs/EVOLUCION.md) and [existing issues](https://github.com/CA18052/SIGPMAT/issues). Keep private information and security reports out of public forms. Pull requests are welcome under the contributing guide.
