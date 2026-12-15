@@ -84,7 +84,7 @@ La revisión de package-lock.json encontró 170 entradas de dependencias del bac
 
 ## English summary
 
-Nine of ten baseline checks are documented. Rights and redistribution review remains open. The repository-wide license, branch protection and private vulnerability reporting are pending. See [testing](TESTING.md) for coverage limits. Use synthetic data only and keep private reports out of public issues.
+Nine of ten baseline checks are documented. Rights and redistribution review remains open. The repository-wide license is pending. Branch protection and private vulnerability reporting were enabled after the initial assessment. See [material provenance](PROVENANCE.md). See [testing](TESTING.md) for coverage limits. Use synthetic data only and keep private reports out of public issues.
 
 ## Seguimiento después de #33
 
@@ -112,3 +112,9 @@ Nine of ten baseline checks are documented. Rights and redistribution review rem
 - Rama fix/email-validation. Validación de correo en backend/src/usuarios/correo.ts y routes.ts. Cuatro pruebas nuevas en backend/tests/usuarios-correo.test.ts. Pasaron compilación, tipos y 22 pruebas unitarias. En una comparación local de cadenas de hasta ocho caracteres con el alfabeto a, punto, arroba y espacio, los 87 381 resultados coincidieron con el validador anterior. La comparación es acotada. No certifica conformidad con todos los formatos de correo.
 - [PR #37](https://github.com/CA18052/SIGPMAT/pull/37), cambio de código 0bbdab2. Se activaron el gráfico de dependencias y las alertas de Dependabot. La API confirmó el canal privado y [las reglas vigentes de main](https://api.github.com/repos/CA18052/SIGPMAT/rules/branches/main). La regla 29602036 exige PR y los trabajos de GitHub Actions `typescript` y `codeql`, e impide borrado y push forzado. Cero aprobaciones humanas obligatorias mientras haya un único mantenedor. Revisar este umbral al incorporar revisores. El trabajo de frontend se ejecuta por rutas. Verificar sus resultados cuando corresponda.
 - Antes de renombrar un trabajo obligatorio o limitar sus eventos, actualizar la regla para evitar que queden PR bloqueados. Comprobar el cierre de la alerta en la pestaña Security tras el análisis en main. Se mantiene pendiente la verificación de derechos.
+
+### Participación y procedencia · 15 de diciembre de 2026
+
+- [#37](https://github.com/CA18052/SIGPMAT/pull/37) se integró como dfba73b con la protección activa. CodeQL cerró la alerta como corregida. Render sirvió el commit con 12/12 comprobaciones públicas. [Scorecard](https://github.com/CA18052/SIGPMAT/actions/runs/49593176240) registró 6.4/10. Criticality Score sigue pendiente.
+- Rama docs/community-guidelines. Se enlazaron [CONTRIBUTING.md](../CONTRIBUTING.md), [CODE_OF_CONDUCT.md](../CODE_OF_CONDUCT.md) y [PROVENANCE.md](PROVENANCE.md) desde ambos README. Se corrigió la descripción de los retratos en DEMO_EL_SALVADOR_2026.md. Los ocho comandos de la guía pasaron con Node 24, 22 pruebas del backend y 13 del frontend. Los retratos compilados coincidieron con los originales.
+- Fase 0 en 9/10. Se aceptan informes y propuestas. Siguen pendientes los permisos por material, la decisión sobre ISC y la autorización de la licencia general antes de recibir código externo.

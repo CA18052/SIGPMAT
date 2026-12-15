@@ -42,7 +42,7 @@ El listado público a los usuarios autorizados no entrega DUI ni contactos; esos
 
 ## Retratos y fotografías
 
-Los 16 retratos SVG son **ilustraciones originales** de personal ficticio. No son fotografías de personas reales ni material sujeto a licencias de bancos de imágenes. Los empleados pueden aparecer con ilustración, fotografía subida o avatar de silueta neutra.
+Para los perfiles ficticios, [AvatarEmpleado](../frontend/src/AvatarEmpleado.tsx) interpreta las referencias avatar-01.svg a avatar-16.svg como posiciones del mosaico sintético equipo-realista.jpg. Una foto cargada en foto_data_url tiene prioridad. La silueta sirve de respaldo. La compilación incluye los SVG y el JPEG. Consulta el [inventario de materiales](PROVENANCE.md).
 
 Al registrar un empleado, `ADMIN_GENERAL` puede subir JPG, PNG o WebP. El navegador reduce la imagen a un máximo de 320 px, intenta WebP y valida 200 kB finales. La API verifica tipo MIME, firma y tamaño. Las fotos subidas se almacenan en PostgreSQL en `foto_bytes`; no se guardan en el disco efímero de Render.
 
