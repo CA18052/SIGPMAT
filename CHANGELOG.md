@@ -2,7 +2,7 @@
 
 ## Sin publicar como versión / Unreleased
 
-Cambios desde la [base académica](https://github.com/CA18052/SIGPMAT/tree/d948e31621fe7aa4395f446b3e097559b6978e01). Este registro agrupa cambios integrados en la rama principal. Las versiones internas de los paquetes npm no identifican un lanzamiento conjunto.
+Cambios desde la [base académica](https://github.com/CA18052/SIGPMAT/tree/d948e31621fe7aa4395f446b3e097559b6978e01). Este registro agrupa cambios integrados en la rama principal. El [procedimiento de publicación](docs/RELEASE.md) explica cómo identificar una compilación de desarrollo.
 
 ### Uso y privacidad
 
@@ -11,6 +11,8 @@ Cambios desde la [base académica](https://github.com/CA18052/SIGPMAT/tree/d948e
 - Se simplificó la validación del correo al crear cuentas, conservando el límite de 150 caracteres. [#37](https://github.com/CA18052/SIGPMAT/pull/37)
 
 ### Desarrollo y pruebas
+
+- La respuesta de salud y los dos paquetes comparten la versión del producto. La CI comprueba los manifiestos, los lockfiles y la API en ejecución. / Health and both packages share the product version. CI checks both manifests, lockfiles and the running API.
 
 - PostgreSQL 18 desechable para comprobar acceso de visitantes, permisos administrativos, confirmaciones, auditoría y cobertura de turnos en la fecha local. [#23](https://github.com/CA18052/SIGPMAT/pull/23) · [#26](https://github.com/CA18052/SIGPMAT/pull/26) · [#35](https://github.com/CA18052/SIGPMAT/pull/35)
 - Se actualizó TypeScript en el frontend y se revisaron Fastify, JWT y Argon2 en el backend. [#29](https://github.com/CA18052/SIGPMAT/pull/29) · [#30](https://github.com/CA18052/SIGPMAT/pull/30)

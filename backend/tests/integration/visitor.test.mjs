@@ -1,3 +1,4 @@
+import manifest from '../../package.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -65,6 +66,12 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     assert.equal(response.status, expected, path);
     return response.json();
   }
+
+  await t.test('La API anuncia la versión del producto sin iniciar sesión', async () => {
+    const health = await request('health', 200);
+    assert.equal(health.version, manifest.version);
+    assert.equal(health.status, 'ok');
+  });
 
   const carnet = 'QA00001';
   const contrasena = randomBytes(24).toString('base64url') + 'Aa1!';

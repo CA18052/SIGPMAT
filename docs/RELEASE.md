@@ -2,7 +2,15 @@
 
 ## Español
 
-La publicación se realiza por separado de la integración en main. Los números internos de la interfaz, del servidor y de la respuesta de salud representan campos distintos. En b2fcc9d figuraban 0.1.0, 1.0.0 y 0.6.0 respectivamente. Antes de elegir una etiqueta, documenta qué versión identifica al sistema y cómo se relaciona con esos campos.
+### Versión del producto
+
+El campo `version` de [backend/package.json](../backend/package.json) identifica el producto conjunto. El servidor lo lee al iniciar y lo expone en `GET /api/health`. Conserva ese manifiesto junto al directorio dist. La interfaz y ambos lockfiles deben coincidir. Los dos paquetes siguen siendo privados en npm.
+
+En 6773012 la API anunciaba 0.6.0 y los paquetes internos tenían números independientes. Elegimos `0.7.0-dev.0` para el siguiente ciclo de desarrollo. La etiqueta de Git y la publicación de GitHub siguen pendientes. Varias compilaciones de desarrollo pueden compartir número. Identifica la revisión exacta por el SHA de Git.
+
+Usamos un subconjunto de [SemVer](https://semver.org/lang/es/). Mientras la versión mayor sea cero, documenta cualquier cambio incompatible en la [API](API.md) o los datos en el historial. Incrementa el segundo número para funciones o cambios incompatibles y el tercero para correcciones compatibles. Usa `-dev.N` en desarrollo y `-rc.N` para candidatos. Una versión publicada lleva la etiqueta v seguida del número exacto del manifiesto. Nunca reasignes una etiqueta publicada.
+
+Para preparar el siguiente número, en una rama limpia ejecuta `npm --prefix backend version NUMERO --no-git-tag-version` y el mismo comando para frontend sustituyendo NUMERO por el valor elegido. Revisa los cuatro JSON, ejecuta las pruebas y abre un PR. No incluyas cambios de dependencias en ese PR. La prueba de coherencia necesita el árbol completo del repositorio.
 
 ### Ensayo sin publicar
 
@@ -40,5 +48,7 @@ Desde la raíz, con Bash, Git y Node 24, selecciona el commit que se va a evalua
 - [ ] Comprobar que Render sirve la revisión prevista y ejecutar `node scripts/verificar_api_publica.mjs`. Registrar resultados y acordar etiqueta, alcance y fecha antes de publicar.
 
 ## English
+
+The backend manifest supplies the product version at startup. Ship it alongside dist. The frontend manifest and both lockfiles must match. Both npm packages stay private. Development starts at 0.7.0-dev.0 after the previous health value of 0.6.0. Use the Git SHA to distinguish builds. During 0.x, bump minor for features or breaking changes and patch for compatible fixes. Document breaking changes. Use -dev.N for development, -rc.N for candidates and an immutable v-prefixed tag matching the published version. Run the npm version command above for both packages on a branch, review the four JSON files and test the whole checkout.
 
 The Bash block above tests a source archive of HEAD in a temporary directory with Node 24. It does not tag or publish. Record the exact commit and CI results. Check independent setup, integration tests and restoration with disposable PostgreSQL. Review migration rollback, unresolved milestone items, security alerts and distribution notices. Document known limitations and breaking changes. Verify the deployed revision with the public checks. Agree on release scope, date and version first, including how the product version relates to the frontend, backend and health response.
