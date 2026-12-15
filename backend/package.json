@@ -25,11 +25,11 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "@fastify/jwt": "^10.2.5",
+    "@fastify/jwt": "^10.2.9",
     "@fastify/rate-limit": "^10.3.0",
-    "argon2": "^0.45.1",
+    "argon2": "^0.45.2",
     "dotenv": "^17.4.2",
-    "fastify": "^5.12.7",
+    "fastify": "^5.12.9",
     "pg": "^8.23.1"
   },
   "devDependencies": {
