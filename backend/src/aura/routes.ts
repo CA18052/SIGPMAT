@@ -1,3 +1,4 @@
+import { datosSensibles, salidaParaModelo } from './privacidad.js';
 import { createHash, randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { pool } from '../db.js';
@@ -81,11 +82,6 @@ function instrucciones(u:{roles:string[]},fecha:string){
   `;
 }
 
-function datosSensibles(s:string){
-  return /\b\d{8}-\d\b|\b\d{4}-\d{4}\b|[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}/.test(s)
-    || /(?:sk-[A-Za-z0-9_-]{15,})/.test(s);
-}
-
 export function registrarRutasAura(app:FastifyInstance):void{
   app.get('/api/aura/estado',async(request,reply)=>{
     reply.header('Cache-Control','no-store');
@@ -130,6 +126,7 @@ export function registrarRutasAura(app:FastifyInstance):void{
     const {mensaje,historial=[]}=request.body;
     if(datosSensibles(mensaje)||historial.some(m=>datosSensibles(m.contenido)))
       return reply.code(422).send({
+        codigo:'AURA_DATOS_SENSIBLES',
         error:'No envíes DUI, teléfonos, correos, claves ni tokens en el chat.',
         solucion:'Utiliza los formularios seguros del sistema para datos personales.'
       });
@@ -174,8 +171,8 @@ export function registrarRutasAura(app:FastifyInstance):void{
             }else{
               resultado=await ejecutarHerramientaAura(ctx,llamada.name??'',args);
             }
-          }catch(e){
-            request.log.error({err:e,herramienta:llamada.name},'Error AURA herramienta');
+          }catch{
+            request.log.error('Error al consultar una herramienta de AURA');
             resultado={error:'La consulta al sistema no se pudo completar.'};
           }
           if(resultado&&typeof resultado==='object'&&'propuesta' in resultado){
@@ -189,7 +186,7 @@ export function registrarRutasAura(app:FastifyInstance):void{
               mensaje:'El usuario debe aprobar expresamente en la interfaz. NO se ha guardado ningún cambio.'};
           }
           input.push({type:'function_call_output',call_id:llamada.call_id??'',
-            output:JSON.stringify(resultado).slice(0,11000)});
+            output:salidaParaModelo(resultado)});
         }
       }
       if(!respuestaTexto)
