@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import argon2 from 'argon2';
 import { pool } from '../db.js';
 import { autorizar } from '../auth/routes.js';
+import { correoValido } from './correo.js';
 
 type TipoCuenta = 'integrante' | 'docente';
 type CuentaNueva = {
@@ -139,7 +140,7 @@ export function registrarRutasUsuarios(app:FastifyInstance) {
     }
     const correo=b.correo_institucional?.trim().toLowerCase()
       || (usuario.toLowerCase()+'@sigpmat.invalid');
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo) || correo.length>150){
+    if(!correoValido(correo)){
       return reply.code(400).send({error:'Indica un correo válido o déjalo vacío para utilizar un identificador interno.'});
     }
     const generado=!b.contrasena;

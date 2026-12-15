@@ -104,3 +104,9 @@ Nine of ten baseline checks are documented. Rights and redistribution review rem
 - [#30](https://github.com/CA18052/SIGPMAT/pull/30) · dbb9f93. Actualizaciones de Fastify, JWT y Argon2. Ambos PR de Dependabot pasaron CI de backend, CodeQL y Scorecard antes de fusionarse. Excluir los bots del recuento de colaboradores externos.
 - El árbol combinado coincide con el ensayo local. Pasaron tipos, compilación, 18 pruebas del backend y 13 del frontend. npm audit informó cero vulnerabilidades conocidas en ambos paquetes al corte. No se modificaron el esquema ni las credenciales.
 - Rama docs/security-policy. Se vincula [SECURITY.md](../SECURITY.md) desde ambos README. La publicación de instrucciones no habilita el formulario. Al corte, la API indicó que el reporte privado y la protección de main seguían desactivados. Comprobar ambos ajustes con acceso administrativo. La revisión de derechos sigue pendiente.
+
+### Validación de cuentas y canal de seguridad · 15 de diciembre de 2026
+
+- Tras [#36](https://github.com/CA18052/SIGPMAT/pull/36) (82bbb99), Render sirvió la versión integrada con 12/12 verificaciones públicas. [Scorecard en main](https://github.com/CA18052/SIGPMAT/actions/runs/49589039931) registró 6.1/10 y Security-Policy 10/10. Perfil comunitario al 42 %.
+- Se activó el formulario privado de GitHub y se verificó el cambio desde los ajustes. Seguir [SECURITY.md](../SECURITY.md) para reportar incidentes.
+- Rama fix/email-validation. Validación de correo en backend/src/usuarios/correo.ts y routes.ts. Cuatro pruebas nuevas en backend/tests/usuarios-correo.test.ts. Pasaron compilación, tipos y 22 pruebas unitarias. En una comparación local de cadenas de hasta ocho caracteres con el alfabeto a, punto, arroba y espacio, los 87 381 resultados coincidieron con el validador anterior. La comparación es acotada. No certifica conformidad con todos los formatos de correo.
