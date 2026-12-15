@@ -26,7 +26,9 @@ function claveCampo(campo: string): string {
 const reservados = new Set([
   'dui', 'documento_identidad', 'numero_documento', 'telefono', 'telefono_emergencia',
   'correo', 'correo_contacto', 'correo_institucional', 'email', 'direccion', 'fecha_nacimiento',
-  'numero_registro_profesional', 'foto_url', 'foto', 'contrasena', 'contrasena_hash', 'password', 'clave',
+  'numero_registro_profesional', 'foto_url', 'foto', 'foto_data_url', 'foto_bytes', 'foto_base64',
+  'contrasena', 'contrasena_hash', 'contrasena_actual', 'contrasena_temporal', 'nueva_contrasena',
+  'password', 'clave', 'token_hash', 'confirmacion', 'x_sigpmat_confirmacion',
   'token', 'access_token', 'refresh_token', 'ticket', 'authorization', 'api_key',
   'pgpassword', 'jwt_secret', 'groq_api_key', 'openai_api_key', 'database_url'
 ].map(claveCampo));

@@ -47,6 +47,8 @@ test('Reconoce contactos con prefijo salvadoreño y credenciales en texto estruc
 test('La proyección de herramientas omite campos de contacto y sus variantes', () => {
   const fila = { correo_contacto: 'privado', correoContacto: 'privado',
     'Teléfono-Emergencia': 'privado', accessToken: 'privado', 'API Key': 'privado',
+    foto_data_url: 'privado', fotoBase64: 'privado', token_hash: 'privado',
+    contrasenaTemporal: 'privado', nueva_contrasena: 'privado', confirmacion: 'privado',
     numeroRegistroProfesional: 'privado', id_empleado: '12', cupos: 3 };
   assert.deepEqual(JSON.parse(salidaParaModelo({ filas: [fila] })),
     { filas: [{ id_empleado: '12', cupos: 3 }] });
