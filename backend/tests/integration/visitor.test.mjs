@@ -172,4 +172,58 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
       assert.ok(!JSON.stringify(event).includes(contrasena) && !JSON.stringify(event).includes(adminPassword));
     }
   });
+
+  const report = (from, to = from) => `reportes/cobertura?desde=${from}&hasta=${to}`;
+  await t.test('Cobertura requiere sesión y valida fechas y duración inclusiva', async () => {
+    await request(report('2028-02-29'), 401);
+    await request(report('2027-02-29'), 400, admin);
+    await request(report('2028-03-01', '2028-02-29'), 400, admin);
+    await request(report('2028-01-01', '2029-01-02'), 400, admin);
+    const empty = await request(report('2028-01-01', '2029-01-01'), 200, admin);
+    assert.equal(empty.porcentaje, 0);
+    assert.equal(empty.totales.cupos, 0);
+    assert.equal(empty.departamentos.length, 1);
+  });
+
+  await t.test('Cobertura usa el día salvadoreño y excluye cupos cancelados', async () => {
+    const cargo = await db.query(
+      "INSERT INTO sigpmat.cargos(nombre,categoria) VALUES ('QA Reportes','medico') RETURNING id_cargo");
+    const area = await db.query('SELECT id_departamento FROM sigpmat.departamentos WHERE codigo=$1',
+      [departamento.codigo]);
+    const areaId = area.rows[0].id_departamento;
+    for (const [start, status, slots] of [
+      ['2028-02-29 00:00-06', 'abierto', 2],
+      ['2028-02-29 12:00-06', 'cancelado', 4],
+      ['2028-02-29 23:00-06', 'abierto', 1],
+      ['2028-03-01 00:00-06', 'abierto', 8]
+    ]) {
+      const shift = await db.query(
+        `INSERT INTO sigpmat.turnos(id_departamento,tipo_turno,inicio_at,fin_at,creado_por,estado)
+         VALUES ($4,'mixto',$1::timestamptz,$1::timestamptz + interval '6 hours',$2,$3) RETURNING id_turno`,
+        [start, adminUser.rows[0].id_usuario, status, areaId]);
+      await db.query(
+        'INSERT INTO sigpmat.requerimientos_turno(id_turno,id_cargo,cupos_requeridos) VALUES ($1,$2,$3)',
+        [shift.rows[0].id_turno, cargo.rows[0].id_cargo, slots]);
+    }
+    const employee = await db.query(
+      `INSERT INTO sigpmat.empleados(codigo_empleado,nombres,apellidos,id_cargo,estado_vinculo)
+       VALUES ('QA-E1','Persona','Ficticia',$1,'activo') RETURNING id_empleado`, [cargo.rows[0].id_cargo]);
+    const assigned = await db.query(
+      `INSERT INTO sigpmat.asignaciones_turno(id_requerimiento,id_empleado,origen,estado,asignado_por)
+       SELECT id_requerimiento,$1,'manual','asignada',$2 FROM sigpmat.requerimientos_turno
+       WHERE id_cargo=$3 AND cupos_requeridos=2`,
+      [employee.rows[0].id_empleado, adminUser.rows[0].id_usuario, cargo.rows[0].id_cargo]);
+    assert.equal(assigned.rowCount, 1);
+    const visitor = await request('auth/login', 200, undefined, { nombre_usuario: carnet, contrasena });
+    const result = await request(report('2028-02-29'), 200, visitor.access_token);
+    const totals = { turnos: 3, abiertos: 2, cancelados: 1, cupos: 3, cubiertos: 1, faltantes: 2 };
+    assert.equal(result.porcentaje, 33);
+    assert.deepEqual(result.totales, totals);
+    assert.deepEqual(result.departamentos, [{
+      id_departamento: areaId, departamento: departamento.nombre, ...totals
+    }]);
+    const nextDay = await request(report('2028-03-01'), 200, admin);
+    assert.equal(nextDay.totales.cupos, 8);
+    assert.equal(nextDay.totales.turnos, 1);
+  });
 });

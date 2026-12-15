@@ -143,7 +143,7 @@ export function registrarRutasAutenticacion(app: FastifyInstance): void {
       reply.header('Cache-Control','no-store');
       const {carnet,contrasena,nombre_mostrado}=request.body;
       if(!/^[A-Z]{2}[0-9]{5}$/.test(carnet))
-        return reply.code(400).send({error:'Carnet inválido: dos letras mayúsculas y cinco números.'});
+        return reply.code(400).send({error:'Código inválido: dos letras mayúsculas y cinco números.'});
       if(/[\u0000-\u001f\u007f]/.test(contrasena))
         return reply.code(400).send({error:'La contraseña contiene caracteres no permitidos.'});
       const nombre=nombre_mostrado?.trim()||carnet;
@@ -160,7 +160,7 @@ export function registrarRutasAutenticacion(app: FastifyInstance): void {
         );
         if(existe.rowCount){
           await client.query('ROLLBACK');
-          return reply.code(409).send({error:'Este carnet ya está registrado. Contacta al administrador si no reconoces la cuenta.'});
+          return reply.code(409).send({error:'Este código ya está registrado. Prueba con otro código ficticio.'});
         }
         const rol=await client.query<{id_rol:string}>(
           "SELECT id_rol::text FROM sigpmat.roles WHERE codigo='VISITANTE_LECTURA' AND activo=TRUE");
@@ -180,13 +180,13 @@ export function registrarRutasAutenticacion(app: FastifyInstance): void {
         await client.query('COMMIT');
         return reply.code(201).send({
           registrado:true,
-          mensaje:'Cuenta de lectura creada. Ya puedes iniciar sesión con tu carnet.',
+          mensaje:'Cuenta de lectura creada. Ya puedes iniciar sesión con tu código.',
           nombre_usuario:carnet,permisos:'Solo consulta'
         });
       }catch(e){
         await client.query('ROLLBACK').catch(()=>{});
         if((e as {code?:string}).code==='23505')
-          return reply.code(409).send({error:'Este carnet ya está registrado.'});
+          return reply.code(409).send({error:'Este código ya está registrado. Prueba con otro código ficticio.'});
         request.log.error({err:e},'Error al registrar cuenta pública');
         return reply.code(500).send({error:'No se pudo crear la cuenta. Intenta nuevamente.'});
       }finally{client.release();}

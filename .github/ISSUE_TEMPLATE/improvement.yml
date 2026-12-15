@@ -1,0 +1,29 @@
+name: Propuesta de mejora / Feature request
+description: Explica la necesidad y cómo comprobar la mejora. Describe the need and how to test it.
+title: "[Mejora] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Usa ejemplos ficticios. Evita datos privados, credenciales y reportes de seguridad.
+        Use fictional examples. Keep private information, credentials and security reports out of public issues.
+  - type: textarea
+    id: need
+    attributes:
+      label: Necesidad y rol afectado / Problem and affected role
+      description: ¿Qué tarea cuesta completar? What task is difficult to complete?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Comportamiento deseado / Desired behavior
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación / Acceptance criteria
+      description: ¿Qué ejemplo confirmaría la mejora? What example would verify it?
+    validations:
+      required: true

@@ -46,3 +46,7 @@ Open http://127.0.0.1:5173. Vite forwards /api to Fastify on port 3001. If login
 ## Project status
 
 The repository is public. A project-wide open-source license is still pending review. See the [project record](docs/OPEN_SOURCE.md) for attribution and remaining checks. The demonstration is not validated for clinical use.
+
+## Feedback
+
+See the [proposed improvements](docs/MEJORAS.md), [product direction](docs/EVOLUCION.md) and [existing issues](https://github.com/CA18052/SIGPMAT/issues). Keep private information and security reports out of public forms. External code intake is pending licensing review.
