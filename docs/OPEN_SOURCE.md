@@ -160,3 +160,12 @@ Ensayo local de fase 5 con Node 24 y un archivo de fuentes de b2fcc9d. Pasaron i
 - Fase 5, rama chore/release-version. Avance local del control de versiones, 3 de 4 comprobaciones (75 %). Coinciden los dos manifiestos y los dos lockfiles, la API compilada devuelve la versión esperada y la restauración local conserva las 26 tablas. Queda verificar la versión desplegada después de integrar.
 - Se actualizaron los metadatos, server.ts, las pruebas de versión e integración, el historial y la [guía de versiones](RELEASE.md). Pasaron 23 pruebas de backend, 13 de frontend y 13 escenarios de integración en una instancia desechable. Sin cambios de dependencias ni esquema.
 - Riesgo de distribución parcial. Conservar backend/package.json junto a dist y comprobar la revisión en Render. Antes de publicar queda validar la instalación independiente y revisar el artefacto, el hito y las notas.
+
+### Revisión de distribución · 15 de diciembre de 2026
+
+El [PR #46](https://github.com/CA18052/SIGPMAT/pull/46) se integró en 321331a. La API desplegada anunció 0.7.0-dev.0 y las 12 comprobaciones públicas pasaron. El control de versiones alcanzó 4/4.
+
+- Fase 5, rama build/source-package. Se incorporan el empaquetador, su prueba aislada, las instrucciones en [RELEASE](RELEASE.md), el [formulario de validación](VALIDACION.md) y este registro. La herramienta no crea etiquetas ni publica versiones.
+- Ensayo sobre 321331a, 3 de 4 pasos de validación del ZIP (75 %). Se cotejaron 163 archivos con Git, se compilaron y probaron ambos paquetes (23 + 13 pruebas) y se verificó la integración y restauración con 26 tablas en PostgreSQL 18.7. Queda la prueba por una persona independiente. Revisar contenido y avisos antes de compartir el artefacto definitivo.
+- Fases 6 y 9, corte anterior a este PR. La API de GitHub mostró tres issues abiertos, cero cerrados, cero estrellas, forks y versiones, y [perfil comunitario](https://api.github.com/repos/CA18052/SIGPMAT/community/profile) del 85 %. Los dos PR fusionados de otros autores en SIGPMAT correspondían a Dependabot. No se acreditó adopción externa.
+- [Scorecard](https://github.com/CA18052/SIGPMAT/actions/runs/49658730808) de main en 321331a registró 6.6/10. Criticality Score sigue sin verificar.
