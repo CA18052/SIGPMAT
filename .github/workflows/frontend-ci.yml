@@ -4,10 +4,14 @@ on:
     branches: [main]
     paths:
       - 'frontend/**'
+      - 'LICENSE'
+      - 'backend/package*.json'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
     paths:
       - 'frontend/**'
+      - 'LICENSE'
+      - 'backend/package*.json'
       - '.github/workflows/frontend-ci.yml'
 
 permissions:
@@ -32,7 +36,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Compilar interfaz
         run: npm run build
-      - name: Comprobar avisos de terceros
+      - name: Comprobar licencia y avisos de terceros
         run: node scripts/check-notices.mjs
       - name: Pruebas de sesión y Markdown de AURA
         run: npm test
