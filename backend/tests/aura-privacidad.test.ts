@@ -31,3 +31,24 @@ test('La salida extensa se sustituye por JSON válido de tamaño limitado', () =
   assert.ok(json.length <= 11000);
   assert.match(JSON.parse(json).error, /Acota/);
 });
+
+test('Reconoce contactos con prefijo salvadoreño y credenciales en texto estructurado', () => {
+  for (const dato of [
+    '+503 0000 0000', '+50300000000', 'teléfono: 00000000', 'DUI 000000000',
+    'contraseña = ejemplo', '{"apiKey":"ejemplo"}', 'demo＠example.invalid',
+    'demo@exam\u200bple.invalid', 'PGPASSWORD=ejemplo', 'GROQ_API_KEY=ejemplo'
+  ]) assert.equal(datosSensibles(dato), true, dato);
+  for (const texto of ['Turno 12345678', '2027-12-15', '¿Cómo actualizo mi teléfono?',
+    'De 08:00 a 16:00', '¿Dónde cambio mi API key?']) {
+    assert.equal(datosSensibles(texto), false, texto);
+  }
+});
+
+test('La proyección de herramientas omite campos de contacto y sus variantes', () => {
+  const fila = { correo_contacto: 'privado', correoContacto: 'privado',
+    'Teléfono-Emergencia': 'privado', accessToken: 'privado', 'API Key': 'privado',
+    numeroRegistroProfesional: 'privado', id_empleado: '12', cupos: 3 };
+  assert.deepEqual(JSON.parse(salidaParaModelo({ filas: [fila] })),
+    { filas: [{ id_empleado: '12', cupos: 3 }] });
+  assert.equal(fila.correo_contacto, 'privado');
+});
