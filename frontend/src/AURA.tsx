@@ -117,6 +117,10 @@ export default function AURA({
           ? ahora+respuesta.propuesta.expira_en_segundos*1000 : undefined}]);
     }catch(e){
       if(e instanceof ApiError&&e.status===401){onSesionExpirada();return;}
+      // Un mensaje rechazado no debe reaparecer en las siguientes ocho consultas.
+      if(e instanceof ApiError&&e.codigo==='AURA_DATOS_SENSIBLES'){
+        setMensajes(prev=>prev.filter(m=>m.id!==nuevo.id));
+      }
       setError(e instanceof Error?e.message:'AURA no pudo procesar la consulta.');
     }finally{setEnviando(false);}
   }
