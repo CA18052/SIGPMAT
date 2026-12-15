@@ -1,13 +1,17 @@
 # SIGPMAT
 
+[English](README.en.md) · [Arquitectura y datos](docs/ARCHITECTURE.md) · [API](docs/API.md) · [AURA](docs/AURA.md) · [Pruebas](docs/TESTING.md)
+
 **Sistema Integral de Gestión de Personal Médico y Asignación de Turnos Hospitalarios**
 
 SIGPMAT permite consultar el directorio médico, organizar turnos por departamento y comprobar qué plazas siguen sin cubrir. Es la aplicación del proyecto de **Análisis y Diseño de Software II** de la Universidad de El Salvador, Facultad Multidisciplinaria de Occidente, ciclo II-2026. La demostración utiliza registros ficticios.
 
+![Pantalla de inicio de SIGPMAT](docs/img/inicio.jpg)
+
 ## Acceso a la demostración
 
 1. Abre [SIGPMAT en Render](https://sigpmat-demo.onrender.com/). Si aparece la pantalla de carga de Render, mantén la pestaña abierta hasta que veas la bienvenida de SIGPMAT.
-2. Inicia sesión con la cuenta asignada. Para explorar el sistema como visitante, selecciona **Crear cuenta de lectura**.
+2. Inicia sesión con la cuenta asignada. Para explorar el sistema como visitante, selecciona **Crear cuenta de lectura**. [Ver el formulario en móvil](docs/img/registro.jpg).
 3. Abre **Turnos**, selecciona un turno y revisa el departamento, las plazas requeridas y el personal asignado. En **Reportes y análisis** puedes consultar la cobertura de varios turnos en un intervalo de fechas.
 
 ## Funciones de la aplicación
@@ -80,3 +84,8 @@ npm --prefix frontend test
 La [guía de pruebas](docs/TESTING.md) explica cómo validar una cuenta de lectura en un PostgreSQL desechable.
 
 Las credenciales de acceso a la demostración se entregan por separado. Utiliza datos ficticios para las pruebas y conserva las claves en las variables de entorno de cada instalación.
+
+
+## Estado y autoría
+
+El repositorio es público. La licencia general de distribución está pendiente de revisión. Consulta el [registro del proyecto](docs/OPEN_SOURCE.md) para conocer la participación del equipo académico y las verificaciones pendientes. Esta demostración no está validada para uso clínico.
