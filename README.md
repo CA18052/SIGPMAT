@@ -93,3 +93,5 @@ El repositorio es público. La licencia general de distribución está pendiente
 ## Participación
 
 Para proponer una mejora o informar de un error, revisa primero las [tareas propuestas](docs/MEJORAS.md) y los [issues existentes](https://github.com/CA18052/SIGPMAT/issues). Consulta también el [plan de evolución](docs/EVOLUCION.md). Omite datos privados y reportes de seguridad de los formularios públicos. La recepción de código externo sigue pendiente de revisión de licencias.
+
+Para incidentes, consulta la [política de seguridad](SECURITY.md) antes de compartir información.
