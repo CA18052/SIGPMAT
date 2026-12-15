@@ -61,7 +61,7 @@ Guarda el resultado únicamente en JWT_SECRET dentro de .env. Usa NODE_ENV=devel
 npm ci
 npm run typecheck
 npm run build
-npm run test:aura
+npm test
 npm run dev
 ```
 
@@ -78,7 +78,7 @@ npm run dev
 
 Abre http://127.0.0.1:5173. Vite reenvía /api al puerto 3001. Registra un visitante con dos letras mayúsculas y cinco dígitos ficticios, y una contraseña de prueba de al menos 12 caracteres. Inicia sesión y consulta los turnos. Una lista vacía es normal sin datos de muestra.
 
-Para escenarios administrativos existe npm run bootstrap:admin en backend. Revisa los requisitos de cada script smoke antes de usarlo. Los escenarios históricos dependen de cuentas y fechas concretas. El comando general npm test del backend sigue pendiente de configuración.
+Para escenarios administrativos existe npm run bootstrap:admin en backend. Revisa los requisitos de cada script smoke antes de usarlo. Los escenarios históricos dependen de cuentas y fechas concretas. Consulta la [guía de pruebas](TESTING.md) antes de ejecutar pruebas de integración.
 
 ## 4. Ensayar una restauración local
 

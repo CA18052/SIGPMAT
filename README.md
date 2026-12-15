@@ -33,10 +33,10 @@ Desde la raíz del repositorio, configura la API en una primera terminal:
 
 ```bash
 cd backend
-cp .env.example .env
+test -f .env || cp .env.example .env
 ```
 
-Edita `.env` con la conexión de desarrollo (`DATABASE_URL`) y un secreto de sesión propio (`JWT_SECRET`). Para usar AURA en local, configura también `GROQ_API_KEY`. Después, en esa misma terminal, inicia la API:
+En PostgreSQL local, completa las variables `PG*` de `.env` y genera tu propio `JWT_SECRET` según la guía. Deja `DATABASE_URL` sin definir, pues tiene prioridad y activa TLS para conexiones remotas. Para usar AURA en local, configura también `GROQ_API_KEY`. Después, en esa misma terminal, inicia la API:
 
 ```bash
 npm ci
@@ -47,7 +47,7 @@ En una segunda terminal, desde la raíz, inicia la interfaz:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -72,10 +72,11 @@ Con las dependencias instaladas, ejecuta desde la raíz:
 ```bash
 npm --prefix backend run typecheck
 npm --prefix backend run build
-npm --prefix backend run test:aura
+npm --prefix backend test
 npm --prefix frontend run build
-npm --prefix frontend run test:session
-npm --prefix frontend run test:aura-markdown
+npm --prefix frontend test
 ```
+
+La [guía de pruebas](docs/TESTING.md) explica cómo validar una cuenta de lectura en un PostgreSQL desechable.
 
 Las credenciales de acceso a la demostración se entregan por separado. Utiliza datos ficticios para las pruebas y conserva las claves en las variables de entorno de cada instalación.
