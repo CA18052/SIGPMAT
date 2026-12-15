@@ -97,3 +97,10 @@ Nine of ten baseline checks are documented. Rights and redistribution review rem
 - [PR #34](https://github.com/CA18052/SIGPMAT/pull/34), commit bf7cf02. [Scorecard en main](https://github.com/CA18052/SIGPMAT/actions/runs/49580131573) dio **5.6/10** con 18 controles, dos de ellos sin dato. La ejecución de PR mostró 8/10 sobre 11 controles. Comparar únicamente mediciones con el mismo alcance. No es un porcentaje de seguridad ni el Criticality Score.
 - Pendientes prioritarios con puntuación cero: protección de rama, revisión de código, política de reporte de seguridad y licencia. Verificar un canal privado antes de anunciarlo. Solicitar revisión independiente cuando exista un segundo mantenedor. El resultado de un análisis automatizado no certifica ausencia de vulnerabilidades.
 - Rama test/coverage-reports. Dos casos nuevos en backend/tests/integration/visitor.test.mjs. Pasaron localmente los 12 casos de integración con datos sintéticos. Ver [procedimiento](TESTING.md). Queda por comprobar la restricción por jefatura con varias áreas. La fase 0 sigue al 90 %.
+
+### Actualizaciones y política de seguridad · 15 de diciembre de 2026
+
+- [#29](https://github.com/CA18052/SIGPMAT/pull/29) · 6dffd45. TypeScript del frontend pasó de 5.9.3 a 7.0.2. La verificación del frontend pasó tras incorporar los tipos de Vite de #32.
+- [#30](https://github.com/CA18052/SIGPMAT/pull/30) · dbb9f93. Actualizaciones de Fastify, JWT y Argon2. Ambos PR de Dependabot pasaron CI de backend, CodeQL y Scorecard antes de fusionarse. Excluir los bots del recuento de colaboradores externos.
+- El árbol combinado coincide con el ensayo local. Pasaron tipos, compilación, 18 pruebas del backend y 13 del frontend. npm audit informó cero vulnerabilidades conocidas en ambos paquetes al corte. No se modificaron el esquema ni las credenciales.
+- Rama docs/security-policy. Se vincula [SECURITY.md](../SECURITY.md) desde ambos README. La publicación de instrucciones no habilita el formulario. Al corte, la API indicó que el reporte privado y la protección de main seguían desactivados. Comprobar ambos ajustes con acceso administrativo. La revisión de derechos sigue pendiente.

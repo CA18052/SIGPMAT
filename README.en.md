@@ -50,3 +50,5 @@ The repository is public. A project-wide open-source license is still pending re
 ## Feedback
 
 See the [proposed improvements](docs/MEJORAS.md), [product direction](docs/EVOLUCION.md) and [existing issues](https://github.com/CA18052/SIGPMAT/issues). Keep private information and security reports out of public forms. External code intake is pending licensing review.
+
+For security concerns, read the [security policy](SECURITY.md) before sharing information.
