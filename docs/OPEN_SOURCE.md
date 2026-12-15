@@ -33,9 +33,15 @@ Reproducir en la rama correspondiente desde la raíz, sin credenciales de produc
 (cd frontend && npm ci --ignore-scripts && npm audit && npm run build && node --test tests/*.mjs)
 ```
 
+## Actualización tras integrar los primeros cambios
+
+El 15 de diciembre de 2026 se fusionaron #19 (4d29049) y #21 (2a07acc). El #20 sigue en revisión. La tabla anterior conserva los resultados previos a las fusiones.
+
+En una instancia local desechable de PostgreSQL 18.7 se ejecutaron los scripts 01–08, 13 y 17–19 mediante el cliente pg, omitiendo las directivas de presentación de psql. Se observaron 26 tablas y cuatro roles funcionales. La API compilada respondió con 200 en salud, 201 en registro de visitante y 200 en login, perfil y consulta de turnos. Sin muestras clínicas ni llamadas a proveedores de IA. La [guía local](CONFIGURACION_LOCAL.md) recoge la secuencia. Quedan pendientes la ejecución literal con psql, la comprobación visual y una restauración desde respaldo. La fase sigue en 6 de 10 comprobaciones.
+
 ## Decisiones y próximos pasos
 
-1. Prioridad alta. Revisar los dos PR por separado. No fusionar sin aprobación. Verificar la interfaz en aislamiento y conservar la revisión anterior para reversión. No cambiar Render ni Neon.
+1. Prioridad alta. Completar la revisión del #20 antes de solicitar su integración. Verificar la interfaz en aislamiento y conservar la revisión anterior para reversión. No cambiar Render ni Neon.
 2. Prioridad alta. Resolver derechos y documentar instalación reproducible. Mantener los permisos y datos personales fuera del repositorio público.
 3. Prioridad media. Unificar npm test, ampliar pruebas de integración y revisar la discrepancia de versiones entre salud (0.6.0), API (1.0.0) e interfaz (0.1.0). Evaluar automatización de seguridad antes de activarla.
 4. Prioridad posterior. Documentación bilingüe, plantillas, contribuciones piloto, accesibilidad e internacionalización según necesidades comprobadas.
