@@ -72,6 +72,14 @@ La suite de integración comprueba el acceso con sesión, fechas imposibles, int
 
 The integration suite checks authentication, calendar dates and the inclusive 367-day limit. Two open shifts on leap day have one of three slots filled (33%). Canceled slots are excluded. A shift starting at 23:00 counts only on its local start date. The eight slots starting at midnight belong to the following day.
 
+### De PostgreSQL al CSV / From PostgreSQL to CSV
+
+Desde un clon completo, la integración de visitante usa Node 24 para importar el generador CSV de la interfaz. Tras comprobar el caso inicial, agrega un departamento con cinco de siete cupos cubiertos y otro con nueve cupos cancelados. Consulta la API como visitante y exporta su respuesta. Se esperan cinco turnos, dos cancelados y seis de diez cupos cubiertos (60 %). El departamento sin cupos abiertos exporta 0 %. El ensayo de navegador utiliza otros datos sintéticos y comprueba la descarga.
+
+La misma suite compara el período inicial calculado en JavaScript con el calendario de PostgreSQL para dos zonas institucionales de prueba, America/El_Salvador y Europe/Madrid. Usa cinco instantes, incluidos el cambio de año, el día bisiesto y la medianoche posterior al cambio de horario en Madrid. Solo se parametriza el cálculo de fechas. La API y la interfaz desplegadas siguen usando El Salvador. Una futura configuración por instalación deberá mantener ambas capas sincronizadas.
+
+Run visitor integration from a full checkout with Node 24. The test passes the real API response to the frontend CSV generator and checks each department and the weighted total (6 of 10). Slots on canceled shifts are excluded. A separate test compares the initial date range with PostgreSQL for five instants in each of two time zones. The deployed reporting zone remains America/El_Salvador. These tests do not establish tenant isolation.
+
 ## Respuestas HTTP / HTTP responses
 
 La suite comprueba en las peticiones de la API que Cache-Control tenga el valor no-store, X-Content-Type-Options use nosniff y Referrer-Policy use no-referrer. Incluye respuestas de éxito, errores de permisos y una ruta desconocida. Fastify conserva no-cache para el HTML y una hora de caché para recursos estáticos entregados correctamente.

@@ -1,19 +1,8 @@
 import { useEffectEvent, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError, requestApi } from './api';
-import { generarCsv, porcentaje, type Reporte } from './cobertura';
+import { generarCsv, periodoInicial, porcentaje, type Reporte } from './cobertura';
 
-function periodoInicial() {
-  // La API agrupa los turnos por día civil de El Salvador.
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/El_Salvador', year: 'numeric', month: 'numeric', day: 'numeric'
-  }).formatToParts(new Date());
-  const { year, month, day } = Object.fromEntries(parts.map(p => [p.type, Number(p.value)]));
-  // UTC solo para sumar días de calendario sin aplicar la zona del dispositivo.
-  const fecha = (offset: number) =>
-    new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
-  return { desde: fecha(-7), hasta: fecha(30) };
-}
 function descargarCsv(reporte:Reporte){
   const csv = generarCsv(reporte);
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));

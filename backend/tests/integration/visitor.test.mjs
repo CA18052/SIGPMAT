@@ -10,6 +10,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import pg from 'pg';
+import { generarCsv, periodoInicial } from '../../../frontend/src/cobertura.ts';
 import argon2 from 'argon2';
 
 // Only the disposable local database prepared by the integration job.
@@ -231,7 +232,23 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     assert.equal(empty.departamentos.length, 1);
   });
 
-  await t.test('Cobertura usa el día salvadoreño y excluye cupos cancelados', async () => {
+  await t.test('El período inicial coincide con el calendario de dos instituciones sintéticas', async () => {
+    // Contraste con PostgreSQL. La API desplegada sigue usando solo El Salvador.
+    for (const zona of ['America/El_Salvador', 'Europe/Madrid']) {
+      for (const instante of [
+        '2027-01-01T03:00:00Z', '2028-03-01T05:59:59Z', '2028-03-01T06:00:00Z',
+        '2028-03-26T21:59:59Z', '2028-03-26T22:00:00Z'
+      ]) {
+        const { rows: [esperado] } = await db.query(`
+          SELECT to_char(dia - 7, 'YYYY-MM-DD') AS desde, to_char(dia + 30, 'YYYY-MM-DD') AS hasta
+          FROM (SELECT ($1::timestamptz AT TIME ZONE $2)::date AS dia) AS calendario`,
+          [instante, zona]);
+        assert.deepEqual(periodoInicial(new Date(instante), zona), esperado, zona + ' ' + instante);
+      }
+    }
+  });
+
+  await t.test('Cobertura usa el día salvadoreño y excluye cupos cancelados', async coverage => {
     const cargo = await db.query(
       "INSERT INTO sigpmat.cargos(nombre,categoria) VALUES ('QA Reportes','medico') RETURNING id_cargo");
     const area = await db.query('SELECT id_departamento FROM sigpmat.departamentos WHERE codigo=$1',
@@ -271,6 +288,44 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     const nextDay = await request(report('2028-03-01'), 200, admin);
     assert.equal(nextDay.totales.cupos, 8);
     assert.equal(nextDay.totales.turnos, 1);
+
+    await coverage.test('La API y el CSV ponderan los cupos de tres áreas y excluyen los cancelados', async () => {
+      const { rows: areas } = await db.query(
+        `INSERT INTO sigpmat.departamentos(codigo,nombre)
+         VALUES ('QA03','Pediatría'),('QA04','Consulta') RETURNING codigo,id_departamento`);
+      const ids = Object.fromEntries(areas.map(a => [a.codigo, a.id_departamento]));
+      for (const [codigo, estado, cupos] of [['QA03', 'abierto', 7], ['QA04', 'cancelado', 9]]) {
+        const { rows: [turno] } = await db.query(
+          `INSERT INTO sigpmat.turnos(id_departamento,tipo_turno,inicio_at,fin_at,creado_por,estado)
+           VALUES ($1,'diurno','2028-02-29 08:00-06','2028-02-29 16:00-06',$2,$3) RETURNING id_turno`,
+          [ids[codigo], adminUser.rows[0].id_usuario, estado]);
+        const { rows: [req] } = await db.query(
+          `INSERT INTO sigpmat.requerimientos_turno(id_turno,id_cargo,cupos_requeridos)
+           VALUES ($1,$2,$3) RETURNING id_requerimiento`,
+          [turno.id_turno, cargo.rows[0].id_cargo, cupos]);
+        if (estado === 'cancelado') continue;
+        await db.query(
+          `WITH personal AS (
+             INSERT INTO sigpmat.empleados(codigo_empleado,nombres,apellidos,id_cargo,estado_vinculo)
+             SELECT 'QA-PED-' || n,'Persona','Ficticia',$1,'activo' FROM generate_series(1,5) AS n
+             RETURNING id_empleado
+           )
+           INSERT INTO sigpmat.asignaciones_turno(id_requerimiento,id_empleado,origen,estado,asignado_por)
+           SELECT $2,id_empleado,'manual','confirmada',$3 FROM personal`,
+          [cargo.rows[0].id_cargo, req.id_requerimiento, adminUser.rows[0].id_usuario]);
+      }
+      const combined = await request(report('2028-02-29'), 200, visitor.access_token);
+      assert.deepEqual(combined.totales,
+        { turnos: 5, abiertos: 3, cancelados: 2, cupos: 10, cubiertos: 6, faltantes: 4 });
+      assert.equal(combined.porcentaje, 60);
+      const lines = generarCsv(combined).split('\r\n');
+      assert.equal(lines.pop(), '"TOTAL";"5";"3";"2";"10";"6";"4";"60"');
+      assert.deepEqual(lines.slice(1).sort(), [
+        '"Departamento de prueba";"3";"2";"1";"3";"1";"2";"33"',
+        '"Pediatría";"1";"1";"0";"7";"5";"2";"71"',
+        '"Consulta";"1";"0";"1";"0";"0";"0";"0"'
+      ].sort());
+    });
   });
 
   const previous = process.env.JWT_SECRET;
