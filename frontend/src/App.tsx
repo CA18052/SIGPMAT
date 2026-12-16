@@ -498,8 +498,7 @@ export default function App() {
             ))}
           </nav>
           <button type="button" className="nav-item aura-sidebar-link"
-            onClick={() => {setAuraAbierto(true);setMenuMovilAbierto(false);}}
-            aria-label="Abrir AURA, asistente de inteligencia artificial">
+            onClick={() => {setAuraAbierto(true);setMenuMovilAbierto(false);}}>
             <span className="nav-glyph" aria-hidden="true">✧</span>
             <span>AURA · Asistente IA</span>
             <span className="aura-nav-spark" aria-hidden="true">✦</span>
@@ -541,7 +540,7 @@ export default function App() {
               <span>SIGPMAT</span>
               <h1>{etiquetas[pagina]}</h1>
             </div>
-            <button type="button" className="mobile-profile-trigger" aria-label="Abrir perfil de usuario"
+            <button type="button" className="mobile-profile-trigger" aria-label={iniciales + " · Abrir perfil de usuario"}
               aria-controls="sigpmat-menu" aria-expanded={menuMovilAbierto}
               onClick={evento => abrirMenuMovil('perfil', evento.currentTarget)}>
               {iniciales}

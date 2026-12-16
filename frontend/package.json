@@ -11,7 +11,8 @@
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test:session": "node --test tests/session-storage.test.mjs",
-    "test:aura-markdown": "node --test tests/aura-markdown.test.mjs"
+    "test:aura-markdown": "node --test tests/aura-markdown.test.mjs",
+    "test:browser": "node tests/browser/cobertura.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -21,6 +22,8 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.0",
     "typescript": "~7.0.2",
     "vite": "^7.2.0"
   }

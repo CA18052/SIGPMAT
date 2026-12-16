@@ -726,3 +726,17 @@
   .aura-review-actions{display:grid;grid-template-columns:1fr}
   .aura-review-actions button{width:100%;min-height:48px}
 }
+
+/* Texto secundario sobre superficies claras y navegación del reporte. */
+@media screen {
+  .login-box .muted, .login-box .login-help, .login-box .signup-hint,
+  .mobile-page-identity > span, .page-heading p, .footer,
+  .report-view .report-hero p, .report-view .report-metric small,
+  .report-view .panel-heading p, .report-view .report-progress-text span,
+  .report-view .report-ring span, .report-view .report-note,
+  .report-view th, .report-view .report-data-source { color: #665966; }
+  .report-view .status-amber { color: #79501b; }
+  .sidebar-profile .logout-button { background: #552f48; color: white; }
+  .sidebar-profile .logout-button:hover { background: #703e5d; }
+  .report-view .table-wrap:focus-visible { outline: 3px solid #85385b; outline-offset: -3px; }
+}

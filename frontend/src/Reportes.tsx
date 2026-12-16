@@ -111,7 +111,7 @@ export default function Reportes({
       </div>
       <section className="panel report-table-panel">
         <div className="panel-heading wrap-heading">
-          <div><span className="eyebrow">DETALLE Y EXPORTACIÓN</span><h2>Resumen departamental</h2>
+          <div><span className="eyebrow">DETALLE Y EXPORTACIÓN</span><h2 id="resumen-departamental">Resumen departamental</h2>
             <p>{reporte.departamentos.length} departamentos visibles según tu perfil.</p></div>
           <div className="report-export-actions">
             <button type="button" className="button ghost small" onClick={()=>window.print()}>
@@ -122,7 +122,7 @@ export default function Reportes({
             </button>
           </div>
         </div>
-        <div className="table-wrap"><table>
+        <div className="table-wrap" role="region" aria-labelledby="resumen-departamental" tabIndex={0}><table aria-labelledby="resumen-departamental">
           <thead><tr><th>Departamento</th><th>Turnos</th><th>Cupos</th>
             <th>Asignados</th><th>Sin cubrir</th><th>Cobertura</th></tr></thead>
           <tbody>{reporte.departamentos.map(a=><tr key={a.id_departamento}>

@@ -40,3 +40,5 @@ jobs:
         run: node scripts/check-notices.mjs
       - name: Pruebas de sesión y Markdown de AURA
         run: npm test
+      - name: Registro, accesibilidad y descarga de cobertura en Chrome
+        run: npm run test:browser
