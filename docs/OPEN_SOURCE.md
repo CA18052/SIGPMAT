@@ -208,3 +208,9 @@ Rama `security/runtime-role`. El servidor registra un diagnóstico interno de id
 ### Fase 4 · Ejecución única de propuestas AURA
 
 Rama `test/aura-single-use`. En [la integración de PostgreSQL](../backend/tests/integration/visitor.test.mjs) se envía una propuesta firmada de turno con dos confirmaciones independientes en paralelo. Criterios locales cumplidos 3/3 (100 % de este caso): ningún turno antes de ejecutar, una aceptación y un rechazo por duplicado, un único turno nuevo con dos cupos. Tres ejecuciones locales de 19/19 en PostgreSQL 18.7. Sin proveedor de IA ni datos reales. El primer ensayo llegó al límite de solicitudes. Se consolidó la comprobación de confirmación inválida en el caso de reutilización, conservando el límite. Quedan fuera de esta prueba la generación del modelo y los otros tipos de propuesta. Seguimiento del despliegue en el PR.
+
+### Fase 4 · Alta y asignación mediante AURA
+
+Rama `test/aura-personal`. Cambios en [integración](../backend/tests/integration/visitor.test.mjs), [guía](TESTING.md) y bitácora. PostgreSQL 18.7 local, 20/20 pruebas aprobadas. Criterios de este caso 3/3 (100 %): rechazo sin confirmación y sin escrituras, alta y asignación autorizadas con verificación de filas, rechazo de ambas repeticiones incluso tras reiniciar la API para la asignación. Sin llamadas al modelo. La fase sigue abierta.
+
+Revisión de publicación del 16 de diciembre de 2026. Versión de desarrollo 0.7.0-dev.0 sin etiqueta. El [hito](https://github.com/CA18052/SIGPMAT/milestone/1) mantiene pendientes la validación móvil (#42), el CSV (#43) y la última plaza concurrente (#44). Priorizar #44 antes de una versión estable. El caso de turno duplicado no prueba la competencia entre empleados distintos. Registrar restauración, artefacto y revisión de seguridad del candidato según [RELEASE.md](RELEASE.md).
