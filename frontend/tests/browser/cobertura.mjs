@@ -39,9 +39,9 @@ async function check(page, width, screen) {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
 }
 
-async function testViewport(browser, width) {
+async function testViewport(browser, width, timezoneId, instant, expectedFrom, expectedTo) {
   const page = await browser.newPage({
-    viewport: { width, height: 800 }, reducedMotion: 'reduce', serviceWorkers: 'block'
+    timezoneId, viewport: { width, height: 800 }, reducedMotion: 'reduce', serviceWorkers: 'block'
   });
   page.setDefaultTimeout(8000);
   const writes = [];
@@ -66,6 +66,7 @@ async function testViewport(browser, width) {
     if (/^\/assets\/[\w.-]+\.(css|js)$/.test(path)) return route.fulfill({ path: 'dist' + path });
     return route.abort();
   });
+  await page.clock.setFixedTime(new Date(instant));
   await page.goto(origin);
   const button = name => page.getByRole('button', { name });
   const create = button('Crear cuenta de lectura');
@@ -96,6 +97,10 @@ async function testViewport(browser, width) {
   await download.waitFor();
   const from = page.getByLabel('Desde', { exact: true });
   const to = page.getByLabel('Hasta', { exact: true });
+  assert.equal(await from.inputValue(), expectedFrom);
+  assert.equal(await to.inputValue(), expectedTo);
+  const source = await page.locator('.report-data-source').textContent();
+  assert.ok(source.includes(expectedFrom + ' al ' + expectedTo));
   const query = button('Consultar');
   await from.fill('2026-10-01');
   await to.fill('2026-10-02');
@@ -183,7 +188,11 @@ const browser = await chromium.launch(process.env.CHROME_BIN
   ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
 try {
   console.log('Chromium', browser.version());
-  for (const width of [320, 390, 1280]) await testViewport(browser, width);
+  // Mismo instante antes de medianoche en El Salvador y cambio de año en Madrid.
+  for (const [width, zone] of [[320, 'America/El_Salvador'], [390, 'Europe/Madrid']]) {
+    await testViewport(browser, width, zone, '2027-01-01T03:00:00Z', '2026-12-24', '2027-01-30');
+  }
+  await testViewport(browser, 1280, 'UTC', '2028-03-01T05:59:59Z', '2028-02-22', '2028-03-30');
 } finally {
   await browser.close();
 }

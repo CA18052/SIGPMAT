@@ -64,6 +64,10 @@ Los porcentajes no miden la cobertura global de la aplicación en producción. P
 
 ## Cobertura de turnos / Shift coverage
 
+Al abrir Reportes, la fecha de referencia es el día en America/El_Salvador. El intervalo inicial abarca desde siete días antes hasta treinta días después. Chromium comprueba el cambio de año desde El Salvador y Madrid y el 29 de febrero desde UTC. Las fechas elegidas manualmente se envían sin conversión.
+
+The report defaults to seven days before through thirty days after the current date in America/El_Salvador. Browser tests cover New Year and leap day. Manually selected dates are sent unchanged.
+
 La suite de integración comprueba el acceso con sesión, fechas imposibles, intervalos invertidos y el límite inclusivo de 367 días. Para el 29 de febrero de 2028 crea dos turnos abiertos con tres plazas en total y una asignación, un turno cancelado y otro a medianoche del día siguiente. Se esperan 33 % de cobertura, dos plazas pendientes y ocho plazas para el día siguiente. La fecha se determina por el inicio en America/El_Salvador.
 
 The integration suite checks authentication, calendar dates and the inclusive 367-day limit. Two open shifts on leap day have one of three slots filled (33%). Canceled slots are excluded. A shift starting at 23:00 counts only on its local start date. The eight slots starting at midnight belong to the following day.
