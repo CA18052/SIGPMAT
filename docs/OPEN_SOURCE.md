@@ -248,3 +248,7 @@ Rama `fix/coverage-period`. En 3d05a90 se reprodujo un fallo en Reportes.tsx con
 ### Fases 5, 6 y 7 · Candidata 0.7.0-rc.2
 
 Rama `release/rc2-validation`. Las correcciones [#60](https://github.com/CA18052/SIGPMAT/pull/60) y [#61](https://github.com/CA18052/SIGPMAT/pull/61) motivan otra candidata. Se sincronizaron los dos manifiestos y sus lockfiles, el historial y [las tareas abiertas](MEJORAS.md). Se crearon tres asuntos de tres niveles con criterios verificables (#62–64). Ninguno cuenta como adopción ni contribución externa. El ensayo local anterior a la fusión se documenta en el PR junto con la huella del paquete final. Pendientes la validación externa y la decisión de etiquetado. Sin cambios en dependencias en este incremento de versión.
+
+### 16 de diciembre de 2026 · Validación previa a 0.7.0
+
+2 de 3 escenarios reproducidos internamente. [Impresión](https://github.com/CA18052/SIGPMAT/issues/63) en Chromium 158, seis páginas A4 con las 50 filas en orden y los nombres junto a sus cifras tras corregir los saltos. [Cancelación](https://github.com/CA18052/SIGPMAT/issues/64) comprobada dos veces en bases desechables, incluido el rechazo y la lectura posterior. [Reproducción](TESTING.md). Sigue pendiente la [prueba física](https://github.com/CA18052/SIGPMAT/issues/62) y la revisión por otra persona.
