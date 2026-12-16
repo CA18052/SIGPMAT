@@ -222,3 +222,7 @@ Rama `test/last-slot`, [#44](https://github.com/CA18052/SIGPMAT/issues/44). Se i
 ### Fase 4 · Exportación de cobertura (#43)
 
 Rama `test/coverage-csv`. Se separó la función pura en frontend/src/cobertura.ts y se mantuvo la descarga en Reportes.tsx. Se añadieron pruebas en frontend/tests/cobertura.test.mjs. Criterios locales 4/4. Compilación y 16 pruebas del frontend aprobadas. LibreOfficeDev Calc 26.8.0.0.alpha0 importó en modo sin interfaz el CSV sintético en UTF-8 con punto y coma. La hoja guardada como XLSX conservó ocho columnas, la tilde, las comillas y el punto y coma dentro de una celda, los valores 0 y 33, la fila TOTAL y el nombre con prefijo de fórmula como texto. No se verificaron otros programas de hojas de cálculo.
+
+### Fase 7 · Registro con teclado (#42)
+
+Rama `fix/registro-teclado`. RegistroPublico.tsx devuelve el foco a la repetición y retira la alerta al coincidir las claves. Guía enlazada desde TESTING.md. [Resultados y límites](REGISTRO_TECLADO.md). Criterios locales 4/4, tres recorridos sin POST, 16 pruebas del frontend y compilación aprobadas. Pendiente validar con tecnología de asistencia y dispositivo físico antes de afirmar compatibilidad general.
