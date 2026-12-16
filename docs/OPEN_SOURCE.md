@@ -252,3 +252,7 @@ Rama `release/rc2-validation`. Las correcciones [#60](https://github.com/CA18052
 ### 16 de diciembre de 2026 · Validación previa a 0.7.0
 
 2 de 3 escenarios reproducidos internamente. [Impresión](https://github.com/CA18052/SIGPMAT/issues/63) en Chromium 158, seis páginas A4 con las 50 filas en orden y los nombres junto a sus cifras tras corregir los saltos. [Cancelación](https://github.com/CA18052/SIGPMAT/issues/64) comprobada dos veces en bases desechables, incluido el rechazo y la lectura posterior. [Reproducción](TESTING.md). Sigue pendiente la [prueba física](https://github.com/CA18052/SIGPMAT/issues/62) y la revisión por otra persona.
+
+### Fases 5–7 · Preparación de 0.7.0 · 16 de diciembre de 2026
+
+Rama `release/stable-070` sobre [#66](https://github.com/CA18052/SIGPMAT/pull/66) (7bba6f4). Se sincronizan manifiestos y lockfiles, historial, guías de entrada y seguimiento. Alcance académico con datos ficticios. Hito inicial 3/3 resueltos. Segundo grupo 2/3. En Chromium 158 con tacto simulado a 320×480, 390×460, 844×300, 360×640 y 390×844 se observaron campo y alerta visibles, corrección y regreso sin envíos. La [comprobación física](REGISTRO_TECLADO.md) y la [instalación independiente](VALIDACION.md) quedan abiertas. Registrar en el PR las pruebas del ZIP, la revisión final y el despliegue. Si hay regresión, restaurar en Render la última revisión comprobada y preparar un PR correctivo sin mover etiquetas.

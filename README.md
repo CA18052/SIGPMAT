@@ -1,5 +1,7 @@
 # SIGPMAT
 
+**0.7.0** · [Versiones](https://github.com/CA18052/SIGPMAT/releases) · [Validar una instalación](docs/VALIDACION.md)
+
 [English](README.en.md) · [Arquitectura y datos](docs/ARCHITECTURE.md) · [API](docs/API.md) · [AURA](docs/AURA.md) · [Pruebas](docs/TESTING.md) · [Cambios](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md) · [Créditos](AUTHORS.md)
 
 **Sistema Integral de Gestión de Personal Médico y Asignación de Turnos Hospitalarios**
@@ -94,7 +96,7 @@ Consulta el [registro del proyecto](docs/OPEN_SOURCE.md) para conocer la partici
 
 ## Participación
 
-¿Primera contribución? Consulta las [tareas de validación](https://github.com/CA18052/SIGPMAT/milestone/1). Para preguntas de instalación o ideas, utiliza [Discussions](https://github.com/CA18052/SIGPMAT/discussions).
+¿Primera contribución? Consulta las [prueba de registro móvil](https://github.com/CA18052/SIGPMAT/issues/62). Para preguntas de instalación o ideas, utiliza [Discussions](https://github.com/CA18052/SIGPMAT/discussions).
 
 Consulta la [guía de contribuciones](CONTRIBUTING.md), el [código de conducta](CODE_OF_CONDUCT.md) y el [inventario de materiales](docs/PROVENANCE.md).
 

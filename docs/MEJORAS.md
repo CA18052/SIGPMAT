@@ -7,6 +7,11 @@ Check for existing work first. Use synthetic data, follow the [contribution guid
 | Nivel / Level | Tarea / Task | Evidencia esperada / Expected evidence |
 | --- | --- | --- |
 | Inicial / Beginner | [#62 · Registro móvil / Mobile sign-up](https://github.com/CA18052/SIGPMAT/issues/62) | VoiceOver o TalkBack en dispositivo real / Real phone with screen reader |
+
+## Verificado internamente / Tested internally · [#66](https://github.com/CA18052/SIGPMAT/pull/66)
+
+| Nivel / Level | Tarea / Task | Evidencia / Evidence |
+| --- | --- | --- |
 | Intermedio / Intermediate | [#63 · Impresión / Printing](https://github.com/CA18052/SIGPMAT/issues/63) | Vista previa A4 con 50 áreas / Multi-page preview with 50 areas |
 | Avanzado / Advanced | [#64 · AURA y cancelaciones / Cancellations](https://github.com/CA18052/SIGPMAT/issues/64) | Rechazo y estado final en PostgreSQL local / Rejection and final database state |
 
