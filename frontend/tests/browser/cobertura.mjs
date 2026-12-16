@@ -147,6 +147,14 @@ async function testViewport(browser, width) {
     assert.equal(await download.isVisible(), false);
     assert.equal(await region.evaluate(el => el.scrollWidth <= el.clientWidth), true);
   }
+  if (width === 1280) {
+    await page.emulateMedia({ media: 'screen' });
+    await page.setViewportSize({ width, height: 720 });
+  } else {
+    await button('Abrir menú de navegación').click();
+  }
+  await button('Cerrar sesión').click();
+  await button(/Ingresar al sistema/).waitFor();
   assert.deepEqual(writes, ['/api/auth/login']);
   await page.close();
   console.log('OK', width, 'px');
