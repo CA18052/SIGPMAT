@@ -1,6 +1,18 @@
-# Mejoras para evaluar · Proposed improvements
+# Validaciones abiertas / Open validation tasks
 
-Estas tareas forman parte del [hito de validación](https://github.com/CA18052/SIGPMAT/milestone/1). Consulta su estado y coordina el trabajo en el issue correspondiente antes de comenzar. Usa únicamente ejemplos ficticios. Consulta la [guía de contribuciones](../CONTRIBUTING.md) antes de preparar un PR.
+Consulta el estado del asunto y las contribuciones en curso antes de empezar. Usa datos ficticios. Lee [CONTRIBUTING.md](../CONTRIBUTING.md) y registra el entorno, las pruebas y las limitaciones de tu cambio.
+
+Check for existing work first. Use synthetic data, follow the [contribution guide](../CONTRIBUTING.md#english) and document the test environment, results and limitations.
+
+| Nivel / Level | Tarea / Task | Evidencia esperada / Expected evidence |
+| --- | --- | --- |
+| Inicial / Beginner | [#62 · Registro móvil / Mobile sign-up](https://github.com/CA18052/SIGPMAT/issues/62) | VoiceOver o TalkBack en dispositivo real / Real phone with screen reader |
+| Intermedio / Intermediate | [#63 · Impresión / Printing](https://github.com/CA18052/SIGPMAT/issues/63) | Vista previa A4 con 50 áreas / Multi-page preview with 50 areas |
+| Avanzado / Advanced | [#64 · AURA y cancelaciones / Cancellations](https://github.com/CA18052/SIGPMAT/issues/64) | Rechazo y estado final en PostgreSQL local / Rejection and final database state |
+
+## Primer hito resuelto / Completed first milestone
+
+Los tres asuntos del [hito inicial](https://github.com/CA18052/SIGPMAT/milestone/1) están resueltos. Se conservan abajo sus criterios originales como referencia histórica. All three original issues are resolved. Their original acceptance criteria follow for reference.
 
 ## [#42](https://github.com/CA18052/SIGPMAT/issues/42) · Principiante · Hacer reproducible la revisión del registro móvil
 
@@ -37,7 +49,3 @@ Estas tareas forman parte del [hito de validación](https://github.com/CA18052/S
 - Aclarar el objetivo, el alcance y qué evidencia confirmaría la mejora. Separar cambios funcionales de refactorizaciones extensas.
 - Seguir una rama corta desde main actualizada. Revisar el diff, los resultados de CI y el mecanismo para revertir. Nunca pegar contraseñas, identificadores personales ni registros sin revisar.
 - Explicar las decisiones y la ayuda de herramientas automáticas. No enviar material sin derechos de distribución. No publicar fallos de seguridad en formularios públicos.
-
-## English
-
-Follow the [keyboard walkthrough](https://github.com/CA18052/SIGPMAT/issues/42), [coverage CSV tests](https://github.com/CA18052/SIGPMAT/issues/43) or [concurrent assignment test](https://github.com/CA18052/SIGPMAT/issues/44). Confirm scope and check for existing work before starting. Keep reports synthetic, avoid public security disclosures and review rollback steps. Read the [contribution guide](../CONTRIBUTING.md#english) before preparing a PR.
