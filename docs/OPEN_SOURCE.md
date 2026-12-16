@@ -236,3 +236,7 @@ Rama `ci/restore-check`. Se añadió scripts/ensayar-restauracion-ci.sh al flujo
 Rama `release/0.7.0-rc.1`. Se actualizaron CHANGELOG.md y los dos manifiestos con sus lockfiles. Hito de validación 3/3 asuntos resueltos (100 % de ese hito). Restauración integrada en [#58](https://github.com/CA18052/SIGPMAT/pull/58). La candidata se identifica por commit y SHA-256 en el PR. Aún faltan la decisión de publicación y las pruebas de accesibilidad en dispositivos físicos. Sin etiqueta estable.
 
 Corte público del 16 de diciembre antes de #58. 0 estrellas y 0 forks. Las únicas dos contribuciones de otras cuentas fusionadas en los repositorios públicos del mantenedor en la ventana consultada fueron de Dependabot. Se excluyen bots al contar colaboradores humanos. No hay una medición verificada de Criticality Score. Ejecutar Scorecard no determina ese valor.
+
+### Fases 4 y 7 · Cobertura en pantalla pequeña
+
+Rama `test/mobile-coverage`. En la primera candidata se detectaron contraste insuficiente, discrepancias entre etiquetas visibles y nombres accesibles y una tabla sin acceso por teclado. Se ajustaron App.tsx, Reportes.tsx y styles.css. Prueba en frontend/tests/browser con Playwright Core y axe-core solo de desarrollo, incorporada al flujo del frontend. [Guía](TESTING.md). Ensayo local con Chromium 158 en 3/3 anchos, tres vistas por ancho, foco, navegación y descarga de CSV con datos sintéticos. Comprobación limitada a las vistas ensayadas. Pendientes de verificación en teléfono y con lector de pantalla.

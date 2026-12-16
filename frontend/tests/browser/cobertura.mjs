@@ -1,0 +1,107 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { chromium } from 'playwright-core';
+
+const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
+const origin = 'http://localhost';
+const totales = { turnos: 4, abiertos: 3, cancelados: 1, cupos: 3, cubiertos: 1, faltantes: 2 };
+const nombre = 'Cirugía General y Hospitalización';
+const fixtures = {
+  '/api/auth/login': {
+    token_type: 'Bearer', access_token: 'local-test', expires_in_seconds: 900,
+    usuario: { id_usuario: '1', nombre_usuario: 'QA00001', roles: ['VISITANTE_LECTURA'] }
+  },
+  '/api/departamentos': { departamentos: [] },
+  '/api/empleados': { empleados: [] },
+  '/api/aura/estado': { habilitada: false },
+  '/api/reportes/cobertura': {
+    desde: '2026-12-01', hasta: '2026-12-02', totales, porcentaje: 33, nota: 'Ensayo',
+    departamentos: [{ ...totales, id_departamento: '1', departamento: nombre }]
+  }
+};
+
+async function check(page, width, screen) {
+  const findings = await page.evaluate(async () => {
+    const result = await window.axe.run(document, {
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']
+    });
+    return result.violations.map(rule => [rule.id, rule.nodes.map(node => node.target)]);
+  });
+  assert.deepEqual(findings, [], screen + ' a ' + width + ' px');
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
+}
+
+async function testViewport(browser, width) {
+  const page = await browser.newPage({
+    viewport: { width, height: 800 }, reducedMotion: 'reduce', serviceWorkers: 'block'
+  });
+  page.setDefaultTimeout(8000);
+  const writes = [];
+  // Responder desde archivos compilados y datos sintéticos. Nunca salir a la red.
+  await page.route('**/*', route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const path = url.pathname;
+    if (req.method() !== 'GET') writes.push(path);
+    if (url.origin !== origin) return route.abort();
+    if (Object.hasOwn(fixtures, path)) return route.fulfill({ json: fixtures[path] });
+    if (path === '/') return route.fulfill({ path: 'dist/index.html' });
+    if (/^\/assets\/[\w.-]+\.(css|js)$/.test(path)) return route.fulfill({ path: 'dist' + path });
+    return route.abort();
+  });
+  await page.goto(origin);
+  const button = name => page.getByRole('button', { name });
+  const create = button('Crear cuenta de lectura');
+  await create.waitFor();
+  await page.addScriptTag({ path: axe });
+  await check(page, width, 'Acceso');
+  await create.press('Enter');
+  const inputs = page.locator('input');
+  await inputs.nth(3).waitFor();
+  await check(page, width, 'Registro');
+  await inputs.first().fill('QA00001');
+  await inputs.nth(2).fill('clave-ficticia-01');
+  await inputs.nth(3).fill('clave-ficticia-02');
+  await create.press('Enter');
+  const alert = page.getByRole('alert');
+  assert.match(await alert.innerText(), /no coinciden/);
+  assert.ok(await inputs.nth(3).evaluate(field => field === document.activeElement));
+  await inputs.nth(3).fill('clave-ficticia-01');
+  await alert.waitFor({ state: 'detached' });
+  await button('Volver a iniciar sesión').press('Enter');
+  await button(/Ingresar al sistema/).waitFor();
+  await inputs.first().fill('QA00001');
+  await inputs.last().fill('solo-ensayo-local');
+  await button(/Ingresar al sistema/).press('Enter');
+  if (width < 900) await button('Abrir menú de navegación').press('Enter');
+  await button(/Reportes y análisis/).press('Enter');
+  const download = button('Descargar CSV');
+  await download.waitFor();
+  await check(page, width, 'Cobertura');
+  const region = page.getByRole('region', { name: 'Resumen departamental' });
+  assert.match(await region.innerText(), /33%/);
+  const [file] = await Promise.all([page.waitForEvent('download'), download.press('Enter')]);
+  assert.equal(file.suggestedFilename(), 'SIGPMAT_Cobertura_2026-12-01_2026-12-02.csv');
+  const rows = (await readFile(await file.path(), 'utf8')).split('\r\n');
+  assert.equal(rows[1], '"' + nombre + '";"4";"3";"1";"3";"1";"2";"33"');
+  assert.equal(rows[2], '"TOTAL";"4";"3";"1";"3";"1";"2";"33"');
+  await page.keyboard.press('Tab');
+  assert.ok(await region.evaluate(el => el === document.activeElement));
+  if (width < 900) {
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+  }
+  assert.deepEqual(writes, ['/api/auth/login']);
+  await page.close();
+  console.log('OK', width, 'px');
+}
+
+const browser = await chromium.launch(process.env.CHROME_BIN
+  ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
+try {
+  console.log('Chromium', browser.version());
+  for (const width of [320, 390, 1280]) await testViewport(browser, width);
+} finally {
+  await browser.close();
+}

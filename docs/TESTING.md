@@ -93,3 +93,17 @@ Repeat the setup block on a fresh disposable cluster. The integration command ru
 Tras las pruebas de integración, el flujo del backend ejecuta [el ensayo](../scripts/ensayar-restauracion-ci.sh) dentro del servicio desechable de PostgreSQL 18. Respalda sigpmat_ci y crea sigpmat_restore con el mismo propietario. Si el destino existe, se detiene. Compara recuentos y resúmenes SHA-256 de filas ordenadas por tabla, valores de secuencias y lecturas de la aplicación. No sube el respaldo. Se reutilizan los roles del clúster. Este control no acredita recuperación de roles, configuración o datos de producción.
 
 After integration tests, the backend workflow runs the drill inside its disposable PostgreSQL 18 service. It restores a private custom archive into a new database and stops if the target exists. It compares row counts, per-table hashes of sorted JSON rows and sequence values, then checks application reads. The archive is not uploaded. This small-fixture check reuses cluster roles and does not test disaster recovery in production.
+
+## Prueba de navegador / Browser test
+
+Con Node 24 y Chrome instalado, ejecuta desde la raíz estos comandos.
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run build
+npm --prefix frontend run test:browser
+```
+
+Para usar otro Chromium local define `CHROME_BIN` con la ruta absoluta al ejecutable. La [prueba](../frontend/tests/browser/cobertura.mjs) intercepta las solicitudes de la página y usa archivos de dist y datos ficticios. No requiere servidor ni cuentas. En 320, 390 y 1280 px comprueba acceso, corrección de clave sin registro, reporte de visitante, foco de la tabla y CSV descargado. En los anchos pequeños también prueba desplazamiento horizontal dentro de la tabla con la flecha derecha. Se aplican las reglas automatizables de axe-core etiquetadas WCAG 2.0 y 2.1 A y AA en tres vistas. No cubre todos los estados ni sustituye la [prueba manual](REGISTRO_TECLADO.md), un lector de pantalla o un teléfono real.
+
+Run the commands above from the repository root with Node 24 and installed Chrome. Set `CHROME_BIN` to an absolute Chromium executable path if needed. Playwright Core intercepts page requests and serves built files and synthetic responses. No accounts or running server are required. At three widths the test checks sign-in, registration correction without submission, visitor reports, table focus and downloaded CSV content. At narrow widths it also checks keyboard scrolling within the table. Automated axe-core WCAG 2.0 and 2.1 A/AA checks cover three views, not every state or assistive technology.
