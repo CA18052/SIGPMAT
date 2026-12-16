@@ -117,3 +117,9 @@ Para un ejecutable local puedes añadir `CHROME_BIN` al entorno. La prueba compr
 La integración de visitante usa PostgreSQL desechable. Tras cancelar un turno antes de autorizar la propuesta de AURA, espera HTTP 409, turno cancelado y cero asignaciones activas. No llama al proveedor de IA.
 
 With the frontend built and Chromium installed, run the command above from the root. The test checks the print button and generates an A4 PDF. Inspect it separately for December 1–3, 2026, areas 01–50 with their figures, six columns with repeated headings, a final “Sin Cupos” and no navigation. Page count can vary. The disposable PostgreSQL test cancels a shift before approval and checks HTTP 409, canceled status and zero active assignments without calling an AI provider.
+
+## Inventario del ZIP de fuentes / Source archive inventory
+
+Backend TypeScript CI ejecuta `node --test scripts/paquete-fuentes.test.mjs` y genera un ZIP temporal de HEAD con `node scripts/paquete-fuentes.mjs`. Comprueba la suma generada, la integridad del ZIP y la lista de archivos frente a Git. Si aparece una diferencia, revisa las reglas de exportación de Git antes de publicar. Una suma calculada en la misma ejecución no acredita autoría ni verifica los archivos automáticos de GitHub. Sigue la [guía de publicación](RELEASE.md) para el ensayo de instalación.
+
+Backend CI tests the packager and checks a temporary HEAD archive against its generated checksum, ZIP integrity checks and Git’s tracked file list. If paths differ, inspect Git export rules before publishing. This does not authenticate a release or validate GitHub’s generated archives. Follow the [release guide](RELEASE.md#english) for the installation rehearsal.
