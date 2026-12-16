@@ -35,30 +35,35 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
   // No inherited dotenv file, provider keys or production connection string.
   const cwd = await mkdtemp(join(tmpdir(), 'sigpmat-test-'));
   const testSecret = randomBytes(48).toString('hex');
-  const api = spawn(process.execPath, [fileURLToPath(new URL('../../dist/server.js', import.meta.url))], {
-    cwd, stdio: ['ignore', 'ignore', 'inherit'],
-    env: {
-      NODE_ENV: 'test', PORT: '30594', PGHOST: '127.0.0.1', PGPORT: port,
-      PGDATABASE: 'sigpmat_ci', PGUSER: 'sigpmat_app', PGPASSWORD: password,
-      JWT_SECRET: testSecret
-    }
-  });
-  t.after(async () => {
-    if (api.exitCode === null && api.signalCode === null) {
-      const exited = once(api, 'exit');
-      api.kill();
-      await exited;
-    }
-    await rm(cwd, { recursive: true, force: true });
-  });
   const base = 'http://127.0.0.1:30594/api/';
-  for (let attempt = 0; attempt < 100; attempt++) {
-    assert.equal(api.exitCode, null, 'La API no pudo iniciarse');
-    const response = await fetch(base + 'health', { signal: AbortSignal.timeout(1000) }).catch(() => null);
-    if (response?.ok && (await response.json()).service === 'SIGPMAT API') break;
-    if (attempt === 99) assert.fail('La API no respondió a tiempo');
-    await delay(100);
+  t.after(() => rm(cwd, { recursive: true, force: true }));
+  async function startApi() {
+    const api = spawn(process.execPath, [fileURLToPath(new URL('../../dist/server.js', import.meta.url))], {
+      cwd, stdio: ['ignore', 'ignore', 'inherit'],
+      env: {
+        NODE_ENV: 'test', PORT: '30594', PGHOST: '127.0.0.1', PGPORT: port,
+        PGDATABASE: 'sigpmat_ci', PGUSER: 'sigpmat_app', PGPASSWORD: password,
+        JWT_SECRET: testSecret
+      }
+    });
+    const stop = async () => {
+      if (api.exitCode === null && api.signalCode === null) {
+        const exited = once(api, 'exit');
+        api.kill();
+        await exited;
+      }
+    };
+    t.after(stop);
+    for (let attempt = 0; attempt < 100; attempt++) {
+      assert.equal(api.exitCode, null, 'La API no pudo iniciarse');
+      const response = await fetch(base + 'health', { signal: AbortSignal.timeout(1000) }).catch(() => null);
+      if (response?.ok && (await response.json()).service === 'SIGPMAT API') break;
+      if (attempt === 99) assert.fail('La API no respondió a tiempo');
+      await delay(100);
+    }
+    return stop;
   }
+  const stopApi = await startApi();
   async function request(path, expected, token, body, confirmation) {
     const response = await fetch(base + path, {
       method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(4000),
@@ -268,13 +273,13 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     assert.equal(nextDay.totales.turnos, 1);
   });
 
+  const previous = process.env.JWT_SECRET;
+  process.env.JWT_SECRET = testSecret;
+  const { crearPropuesta } = await import('../../dist/aura/propuestas.js').finally(() => {
+    if (previous === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = previous;
+  });
   await t.test('Dos confirmaciones simultáneas de una propuesta AURA crean un único turno', async () => {
-    const previous = process.env.JWT_SECRET;
-    process.env.JWT_SECRET = testSecret;
-    const { crearPropuesta } = await import('../../dist/aura/propuestas.js').finally(() => {
-      if (previous === undefined) delete process.env.JWT_SECRET;
-      else process.env.JWT_SECRET = previous;
-    });
     const area = await db.query('SELECT id_departamento FROM sigpmat.departamentos WHERE codigo=$1',
       [departamento.codigo]);
     const cargo = await db.query(
@@ -308,5 +313,51 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
       'SELECT cupos_requeridos FROM sigpmat.requerimientos_turno WHERE id_cargo=$1', [datos.id_cargo]);
     assert.equal(await totalTurnos(), inicial + 1);
     assert.deepEqual(result.rows, [{ cupos_requeridos: 2 }]);
+  });
+
+  // Nueva instancia para aislar los límites por minuto sin modificar las políticas.
+  await stopApi();
+  const stopPersonal = await startApi();
+  await t.test('AURA exige autorización para dar de alta y asignar personal', async () => {
+    const { rows: [area] } = await db.query(
+      'SELECT id_departamento FROM sigpmat.departamentos WHERE codigo=$1', [departamento.codigo]);
+    const { rows: [cargo] } = await db.query(
+      "INSERT INTO sigpmat.cargos(nombre,categoria) VALUES ('QA Personal','medico') RETURNING id_cargo");
+    const user = adminUser.rows[0].id_usuario;
+    const datos = { ...area, ...cargo, codigo_empleado: 'QA-P54', nombres: 'Persona', apellidos: 'Prueba' };
+    const alta = crearPropuesta(user, 'crear_empleado', '/api/empleados', datos, 'Alta de ensayo');
+    const execute = async (proposal, status) => request('aura/ejecutar', status, admin,
+      { ticket: proposal.ticket }, await confirm('/api/aura/ejecutar'));
+    const empleados = () => db.query('SELECT id_empleado FROM sigpmat.empleados WHERE codigo_empleado=$1',
+      [datos.codigo_empleado]);
+    await request('aura/ejecutar', 428, admin, { ticket: alta.ticket });
+    assert.equal((await empleados()).rowCount, 0);
+    assert.equal((await execute(alta, 200)).tipo, 'crear_empleado');
+    assert.match((await execute(alta, 409)).error, /ya fue procesada/);
+    const result = await empleados();
+    assert.equal(result.rowCount, 1);
+    const { id_empleado } = result.rows[0];
+    const { rows: [shift] } = await db.query(
+      `INSERT INTO sigpmat.turnos(id_departamento,tipo_turno,inicio_at,fin_at,creado_por,estado)
+       VALUES ($1,'diurno',now()+interval '7 days',now()+interval '7 days 8 hours',$2,'abierto')
+       RETURNING id_turno`, [area.id_departamento, user]);
+    const { rows: [slot] } = await db.query(
+      `INSERT INTO sigpmat.requerimientos_turno(id_turno,id_cargo,cupos_requeridos)
+       VALUES ($1,$2,1) RETURNING id_requerimiento`, [shift.id_turno, cargo.id_cargo]);
+    const asignar = crearPropuesta(user, 'asignar_empleado', '/api/turnos/' + shift.id_turno + '/asignaciones',
+      { ...slot, id_empleado }, 'Asignación de ensayo');
+    const assignments = () => db.query(
+      'SELECT id_empleado, asignado_por FROM sigpmat.asignaciones_turno WHERE id_requerimiento=$1',
+      [slot.id_requerimiento]);
+    await request('aura/ejecutar', 428, admin, { ticket: asignar.ticket });
+    assert.equal((await assignments()).rowCount, 0);
+    assert.equal((await execute(asignar, 200)).tipo, 'asignar_empleado');
+    const expected = [{ id_empleado, asignado_por: user }];
+    assert.deepEqual((await assignments()).rows, expected);
+    await stopPersonal();
+    await startApi();
+    const replay = await execute(asignar, 409);
+    assert.match(replay.error, /ya fue procesada/);
+    assert.deepEqual((await assignments()).rows, expected);
   });
 });

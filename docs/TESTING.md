@@ -73,3 +73,9 @@ The integration suite checks authentication, calendar dates and the inclusive 36
 La suite comprueba en las peticiones de la API que Cache-Control tenga el valor no-store, X-Content-Type-Options use nosniff y Referrer-Policy use no-referrer. Incluye respuestas de éxito, errores de permisos y una ruta desconocida. Fastify conserva no-cache para el HTML y una hora de caché para recursos estáticos entregados correctamente.
 
 Integration tests check the three response headers above on API successes and errors, including denied access and an unknown route. Successful static files retain their own cache policy. See the [OWASP guidance](https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Headers_Cheat_Sheet.html).
+
+## Propuestas firmadas de AURA / Signed AURA proposals
+
+La integración utiliza una clave aleatoria de prueba y propuestas generadas por el firmante local. Verifica un único turno ante dos confirmaciones simultáneas. Para el alta y la asignación exige confirmación, comprueba los registros resultantes y rechaza propuestas ya procesadas. La API local se reinicia entre grupos para aislar los límites por minuto y antes de repetir la asignación para comprobar que PostgreSQL conserva el registro de uso. Se mantienen la misma base desechable y la misma clave durante el ensayo.
+
+The integration suite signs proposals locally with a random test key. Two concurrent confirmations must create just one shift. Employee registration and assignment require confirmation and must persist exactly once. The local API restarts between groups to isolate rate limits and before replaying the assignment to check persistence across processes. The disposable database and signing key stay the same. These checks do not evaluate model output.
