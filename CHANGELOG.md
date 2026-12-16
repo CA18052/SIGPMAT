@@ -1,5 +1,13 @@
 # Historial de cambios / Changelog
 
+## 0.7.0-rc.2 · Candidata / Release candidate · 2026-12-16
+
+- [#60](https://github.com/CA18052/SIGPMAT/pull/60) mejora el contraste y los nombres accesibles. La tabla de cobertura admite desplazamiento con teclado. El ensayo de navegador usa datos sintéticos en tres tamaños de pantalla.
+- [#61](https://github.com/CA18052/SIGPMAT/pull/61) oculta el reporte al editar las fechas. Vuelve a pulsar Consultar para habilitar la descarga. Si el servidor falla o devuelve otro período, no se ofrece el CSV anterior.
+- Sin migraciones ni cambios del contrato HTTP. Playwright Core y axe-core se usan únicamente en desarrollo. La prueba de navegador requiere Chrome o Chromium. Las pruebas automatizadas no certifican accesibilidad universal ni aptitud clínica. [Validaciones pendientes](docs/MEJORAS.md).
+
+This candidate improves contrast, accessible names and keyboard scrolling. After changing dates, run the query again before exporting. Failed requests or mismatched dates no longer expose a previous report for download. No migrations or API changes. Browser checks require installed Chrome or Chromium and use test-only dependencies. Physical screen reader and multi-page print checks are still pending.
+
 ## 0.7.0-rc.1 · Candidata / Release candidate · 2026-12-16
 
 Versión de evaluación en entornos aislados con datos ficticios. No se ha publicado una versión estable. El cambio de número desde 0.7.0-dev.0 no requiere migraciones ni modifica las dependencias. La ruta de salud anuncia la versión del manifiesto. Para instalaciones anteriores, revisar [la configuración local](docs/CONFIGURACION_LOCAL.md) antes de aplicar cambios de esquema.

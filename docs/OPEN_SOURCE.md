@@ -244,3 +244,7 @@ Rama `test/mobile-coverage`. En la primera candidata se detectaron contraste ins
 ### Fases 4 y 7 · Vigencia del reporte
 
 Rama `fix/coverage-period`. En 3d05a90 se reprodujo un fallo en Reportes.tsx con una respuesta 503 simulada. Tras cambiar el período se podía descargar el CSV de la consulta anterior. Ahora se ocultan los datos al editar, se descartan respuestas con fechas ajenas al período solicitado y se cancela la consulta al desmontar. El ensayo en frontend/tests/browser/cobertura.mjs cubre edición, respuesta con fechas incorrectas, indisponibilidad temporal y recuperación con CSV de las fechas correctas. Validación local en 3/3 anchos. La prueba usa respuestas sintéticas.
+
+### Fases 5, 6 y 7 · Candidata 0.7.0-rc.2
+
+Rama `release/rc2-validation`. Las correcciones [#60](https://github.com/CA18052/SIGPMAT/pull/60) y [#61](https://github.com/CA18052/SIGPMAT/pull/61) motivan otra candidata. Se sincronizaron los dos manifiestos y sus lockfiles, el historial y [las tareas abiertas](MEJORAS.md). Se crearon tres asuntos de tres niveles con criterios verificables (#62–64). Ninguno cuenta como adopción ni contribución externa. El ensayo local anterior a la fusión se documenta en el PR junto con la huella del paquete final. Pendientes la validación externa y la decisión de etiquetado. Sin cambios en dependencias en este incremento de versión.
