@@ -38,13 +38,13 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
   const testSecret = randomBytes(48).toString('hex');
   const base = 'http://127.0.0.1:30594/api/';
   t.after(() => rm(cwd, { recursive: true, force: true }));
-  async function startApi() {
+  async function startApi(zone) {
     const api = spawn(process.execPath, [fileURLToPath(new URL('../../dist/server.js', import.meta.url))], {
       cwd, stdio: ['ignore', 'ignore', 'inherit'],
       env: {
         NODE_ENV: 'test', PORT: '30594', PGHOST: '127.0.0.1', PGPORT: port,
         PGDATABASE: 'sigpmat_ci', PGUSER: 'sigpmat_app', PGPASSWORD: password,
-        JWT_SECRET: testSecret
+        ...(zone && { PGOPTIONS: '-c timezone=' + zone }), JWT_SECRET: testSecret
       }
     });
     const stop = async () => {
@@ -372,6 +372,86 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
 
   // Nueva instancia para aislar los límites por minuto sin modificar las políticas.
   await stopApi();
+  await t.test('Días civiles de Madrid con cambio de horario', async () => {
+    for (const [day, hours] of [['2028-03-26', 23], ['2028-10-29', 25]]) {
+      const { rows: [r] } = await db.query(`
+        SELECT extract(epoch FROM (
+          (($1::date + 1)::timestamp AT TIME ZONE 'Europe/Madrid') -
+          ($1::date::timestamp AT TIME ZONE 'Europe/Madrid')
+        )) / 3600 AS hours`, [day]);
+      assert.equal(Number(r.hours), hours);
+    }
+  });
+
+  // El turno comienza el 31 a las 21:00 en El Salvador, ya 1 de enero en UTC.
+  const year = new Date().getUTCFullYear() + 2;
+  const last = year + '-12-31';
+  const first = (year + 1) + '-01-01';
+  for (const [index, zone] of ['UTC', 'America/El_Salvador'].entries()) {
+    await t.test('Vigencia de especialidad y fin exclusivo con sesión ' + zone, async () => {
+      const stop = await startApi(zone);
+      try {
+        const one = async (sql, args) => (await db.query(sql, args)).rows[0];
+        const { id_departamento } = await one(
+          'SELECT id_departamento FROM sigpmat.departamentos WHERE codigo=$1', [departamento.codigo]);
+        const { id_cargo } = await one(
+          "INSERT INTO sigpmat.cargos(nombre,categoria) VALUES ($1,'medico') RETURNING id_cargo",
+          ['Calendario ' + index]);
+        const { id_especialidad } = await one(
+          'INSERT INTO sigpmat.especialidades(codigo,nombre) VALUES ($1,$2) RETURNING id_especialidad',
+          ['CAL' + index, 'Especialidad ' + index]);
+        const employee = async (suffix, day) => {
+          const { id_empleado } = await one(
+            `INSERT INTO sigpmat.empleados(codigo_empleado,nombres,apellidos,id_cargo,estado_vinculo)
+             VALUES ($1,'Persona','Ficticia',$2,'activo') RETURNING id_empleado`,
+            ['CAL-' + index + suffix, id_cargo]);
+          await db.query(
+            'INSERT INTO sigpmat.empleado_departamento(id_empleado,id_departamento,fecha_inicio) VALUES ($1,$2,$3)',
+            [id_empleado, id_departamento, last]);
+          await db.query(
+            `INSERT INTO sigpmat.empleado_especialidad
+             (id_empleado,id_especialidad,fecha_acreditacion,vigente_desde,vigente_hasta)
+             VALUES ($1,$2,$3,$3,$3)`, [id_empleado, id_especialidad, day]);
+          return id_empleado;
+        };
+        const current = await employee('A', last);
+        const future = await employee('B', first);
+        for (const crosses of [true, false]) {
+          const { id_turno } = await one(
+            `INSERT INTO sigpmat.turnos(id_departamento,tipo_turno,inicio_at,fin_at,creado_por,estado)
+             VALUES ($1,'mixto',$2,$3,$4,'abierto') RETURNING id_turno`,
+            [id_departamento, last + ' 21:00-06', first + (crosses ? ' 01:00-06' : ' 00:00-06'),
+              adminUser.rows[0].id_usuario]);
+          const { id_requerimiento } = await one(
+            `INSERT INTO sigpmat.requerimientos_turno(id_turno,id_cargo,id_especialidad,cupos_requeridos)
+             VALUES ($1,$2,$3,1) RETURNING id_requerimiento`, [id_turno, id_cargo, id_especialidad]);
+          const path = 'turnos/' + id_turno;
+          const suggestions = await request(path + '/sugerencias', 200, admin);
+          assert.deepEqual(suggestions.requerimientos[0].candidatos.map(c => c.id_empleado),
+            crosses ? [] : [current]);
+          const assign = async (id_empleado, status) => request(path + '/asignaciones', status, admin,
+            { id_requerimiento, id_empleado }, await confirm('/api/' + path + '/asignaciones'));
+          if (!crosses) {
+            await assign(future, 409);
+            // La confirmación de una propuesta tampoco puede omitir la vigencia.
+            const { ticket } = crearPropuesta(adminUser.rows[0].id_usuario, 'asignar_empleado',
+              '/api/' + path + '/asignaciones', { id_requerimiento, id_empleado: future }, 'Ensayo de vigencia');
+            const denied = await request('aura/ejecutar', 409, admin, { ticket },
+              await confirm('/api/aura/ejecutar'));
+            assert.equal(denied.codigo, 'AURA_OPERACION_RECHAZADA');
+            assert.match(denied.error, /especialidad/);
+          }
+          await assign(current, crosses ? 409 : 201);
+          const saved = await db.query(
+            'SELECT id_empleado FROM sigpmat.asignaciones_turno WHERE id_requerimiento=$1', [id_requerimiento]);
+          assert.deepEqual(saved.rows, crosses ? [] : [{ id_empleado: current }]);
+        }
+      } finally {
+        await stop();
+      }
+    });
+  }
+
   const stopPersonal = await startApi();
   await t.test('AURA exige autorización para dar de alta y asignar personal', async t => {
     const { rows: [area] } = await db.query(
