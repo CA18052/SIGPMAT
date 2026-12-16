@@ -1,16 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError, requestApi } from './api';
+import { generarCsv, porcentaje, type Reporte } from './cobertura';
 
-type Area={
-  id_departamento:string;departamento:string;turnos:number;abiertos:number;
-  cancelados:number;cupos:number;cubiertos:number;faltantes:number
-};
-type Totales=Omit<Area,'id_departamento'|'departamento'>;
-type Reporte={
-  desde:string;hasta:string;totales:Totales;departamentos:Area[];
-  porcentaje:number;nota:string
-};
 function localDia(fecha:Date){
   const dos=(n:number)=>String(n).padStart(2,'0');
   return fecha.getFullYear()+'-'+dos(fecha.getMonth()+1)+'-'+dos(fecha.getDate());
@@ -21,31 +13,14 @@ function inicio(){
 function final(){
   const f=new Date();f.setDate(f.getDate()+30);return localDia(f);
 }
-function celdaCsv(v:unknown){
-  let s=String(v??'');
-  // CSV seguro frente a inyección de fórmulas al abrir con Excel/Sheets.
-  if (/^[\s]*[=+\-@]/.test(s))s="'"+s;
-  return '"'+s.replace(/"/g,'""')+'"';
-}
 function descargarCsv(reporte:Reporte){
-  const filas=[
-    ['Departamento','Turnos registrados','Abiertos','Cancelados',
-      'Cupos requeridos','Personal asignado','Cupos sin cubrir','Cobertura (%)'],
-    ...reporte.departamentos.map(a=>[
-      a.departamento,a.turnos,a.abiertos,a.cancelados,a.cupos,a.cubiertos,a.faltantes,
-      a.cupos>0?Math.round(a.cubiertos*100/a.cupos):0
-    ]),
-    ['TOTAL',reporte.totales.turnos,reporte.totales.abiertos,reporte.totales.cancelados,
-      reporte.totales.cupos,reporte.totales.cubiertos,reporte.totales.faltantes,reporte.porcentaje]
-  ];
-  const csv='\uFEFF'+filas.map(f=>f.map(celdaCsv).join(';')).join('\r\n');
+  const csv = generarCsv(reporte);
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
   const a=document.createElement('a');
   a.href=url;a.download='SIGPMAT_Cobertura_'+reporte.desde+'_'+reporte.hasta+'.csv';
   document.body.appendChild(a);a.click();a.remove();
   URL.revokeObjectURL(url);
 }
-function porcentaje(a:Area){return a.cupos>0?Math.round(a.cubiertos*100/a.cupos):0;}
 export default function Reportes({
   token,onSesionExpirada
 }:{token:string;onSesionExpirada:()=>void}){
