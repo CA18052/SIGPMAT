@@ -230,3 +230,9 @@ Rama `fix/registro-teclado`. RegistroPublico.tsx devuelve el foco a la repetici�
 ### Fase 5 · Restauración en CI
 
 Rama `ci/restore-check`. Se añadió scripts/ensayar-restauracion-ci.sh al flujo backend-ci.yml y se actualizó TESTING.md. PostgreSQL 18.7 local desechable tras 21 pruebas de integración. Criterios locales 3/3, restauración en base nueva, comparación de datos y lectura con sigpmat_app, rechazo de un destino existente. Sin cambios de esquema ni acceso a producción. La ejecución en contenedor se registra en el PR. La recuperación completa de un clúster sigue fuera del alcance de esta prueba.
+
+### Fases 5 y 9 · 0.7.0-rc.1 · 2026-12-16
+
+Rama `release/0.7.0-rc.1`. Se actualizaron CHANGELOG.md y los dos manifiestos con sus lockfiles. Hito de validación 3/3 asuntos resueltos (100 % de ese hito). Restauración integrada en [#58](https://github.com/CA18052/SIGPMAT/pull/58). La candidata se identifica por commit y SHA-256 en el PR. Aún faltan la decisión de publicación y las pruebas de accesibilidad en dispositivos físicos. Sin etiqueta estable.
+
+Corte público del 16 de diciembre antes de #58. 0 estrellas y 0 forks. Las únicas dos contribuciones de otras cuentas fusionadas en los repositorios públicos del mantenedor en la ventana consultada fueron de Dependabot. Se excluyen bots al contar colaboradores humanos. No hay una medición verificada de Criticality Score. Ejecutar Scorecard no determina ese valor.

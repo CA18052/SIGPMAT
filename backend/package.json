@@ -1,6 +1,6 @@
 {
   "name": "sigpmat-backend",
-  "version": "0.7.0-dev.0",
+  "version": "0.7.0-rc.1",
   "description": "",
   "main": "index.js",
   "scripts": {
