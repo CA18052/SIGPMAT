@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -22,6 +22,11 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
   });
   await db.connect();
   t.after(() => db.end());
+  await t.test('El rol de la aplicación cumple el control de privilegios', async () => {
+    const sql = await readFile(new URL('../../../database/neon/verificar_rol.sql', import.meta.url), 'utf8');
+    const result = await db.query(sql);
+    assert.deepEqual(result.rows, [{ rol_restringido: true }]);
+  });
   const count = async sql => (await db.query(sql)).rows[0].n;
   assert.equal(await count('SELECT count(*)::int AS n FROM sigpmat.usuarios'), 0,
     'La base de pruebas debe estar vacía');

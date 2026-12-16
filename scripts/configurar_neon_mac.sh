@@ -16,7 +16,7 @@ fi
 
 echo 'Configuración de Neon para la demostración de SIGPMAT'
 echo 'Crea un proyecto Neon nuevo con base neondb.'
-echo 'Crea el rol de PostgreSQL sigpmat_app en la consola de Neon.'
+echo 'Crea sigpmat_app por SQL sin permisos administrativos. Consulta docs/ACCESOS.md.'
 echo 'Copia las conexiones DIRECTAS (sin pooler). No compartas esas direcciones.'
 echo
 read -r -s -p 'Conexión del propietario de Neon (oculta): ' NEON_OWNER_URL
@@ -24,34 +24,56 @@ printf '\n'
 read -r -s -p 'Conexión de sigpmat_app (oculta): ' NEON_APP_URL
 printf '\n'
 
-validar() {
-  node -e '
-    const uri = new URL(process.argv[1]);
-    if (!["postgres:", "postgresql:"].includes(uri.protocol) ||
-        !uri.hostname.endsWith(".neon.tech") ||
-        uri.pathname !== "/neondb") process.exit(1);
-    if (process.argv[2] === "app" &&
-        decodeURIComponent(uri.username) !== "sigpmat_app") process.exit(2);
-  ' "$1" "$2"
-}
-if ! validar "$NEON_OWNER_URL" owner || ! validar "$NEON_APP_URL" app; then
-  echo 'Las conexiones deben ser de Neon, base neondb; la segunda de sigpmat_app.' >&2
+# Las URL nunca se pasan como argumentos del proceso ni se imprimen.
+if ! NEON_OWNER_URL="$NEON_OWNER_URL" NEON_APP_URL="$NEON_APP_URL" node -e '
+  try {
+    const owner = new URL(process.env.NEON_OWNER_URL);
+    const app = new URL(process.env.NEON_APP_URL);
+    for (const u of [owner, app]) {
+      if (!["postgres:", "postgresql:"].includes(u.protocol) ||
+          !u.hostname.endsWith(".neon.tech") || u.hostname.includes("-pooler.") ||
+          !u.username || !decodeURIComponent(u.password) || u.pathname !== "/neondb") process.exit(1);
+    }
+    if (owner.host !== app.host || decodeURIComponent(app.username) !== "sigpmat_app" ||
+        decodeURIComponent(owner.username) === "sigpmat_app") process.exit(1);
+  } catch { process.exit(1); }
+'; then
+  echo 'Usa el mismo endpoint directo de Neon, base neondb, como propietario y sigpmat_app.' >&2
   exit 1
 fi
 
-export PGSSLROOTCERT=system
-export PGSSLMODE=verify-full
+psql_neon() {
+  local conexion="$1"
+  shift
+  NEON_URI="$conexion" node -e '
+    const u = new URL(process.env.NEON_URI);
+    const { spawnSync } = require("node:child_process");
+    const env = {
+      PATH: process.env.PATH, PGHOST: u.hostname, PGPORT: u.port || "5432",
+      PGDATABASE: "neondb", PGUSER: decodeURIComponent(u.username),
+      PGPASSWORD: decodeURIComponent(u.password), PGSSLMODE: "verify-full",
+      PGSSLROOTCERT: "system", PGCONNECT_TIMEOUT: "15", PGCLIENTENCODING: "UTF8"
+    };
+    const result = spawnSync(process.argv[1], process.argv.slice(2), { env, stdio: "inherit" });
+    process.exit(result.status ?? 1);
+  ' "$PSQL" -X -v ON_ERROR_STOP=1 --no-password "$@"
+}
 
 run_sql() {
   local titulo="$1" conexion="$2" archivo="$3"
   echo
   echo "===== $titulo ====="
-  "$PSQL" --no-psqlrc --set=ON_ERROR_STOP=1 --dbname="$conexion" \
+  psql_neon "$conexion" \
     --file="$RAIZ/$archivo" --pset=pager=off
 }
 
 echo 'IMPORTANTE: los comandos que siguen modifican exclusivamente tu base Neon nueva.'
 echo 'No se usarán credenciales ni datos del PostgreSQL local.'
+if ! control=$(psql_neon "$NEON_APP_URL" -qAt -f "$RAIZ/database/neon/verificar_rol.sql") ||
+   [[ "$control" != t ]]; then
+  echo 'Revisa la conexión y los privilegios de sigpmat_app. No se inició la migración.' >&2
+  exit 1
+fi
 run_sql 'Esquema y tablas' "$NEON_OWNER_URL" 'database/neon/01_estructura.sql'
 run_sql 'Permisos de la aplicación' "$NEON_OWNER_URL" 'database/neon/02_permisos.sql'
 run_sql 'Roles de SIGPMAT' "$NEON_OWNER_URL" 'database/sql/03_roles_iniciales.sql'
@@ -60,7 +82,7 @@ run_sql 'Servicios y personal ficticio' "$NEON_APP_URL" 'database/neon/03_datos_
 
 echo
 echo '===== Comprobando estructura ====='
-"$PSQL" --no-psqlrc --set=ON_ERROR_STOP=1 --dbname="$NEON_APP_URL" \
+psql_neon "$NEON_APP_URL" \
   --command="SELECT COUNT(*) AS tablas FROM information_schema.tables WHERE table_schema='sigpmat' AND table_type='BASE TABLE'"
 
 echo

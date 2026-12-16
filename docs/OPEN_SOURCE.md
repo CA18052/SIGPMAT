@@ -192,3 +192,11 @@ El [PR #47](https://github.com/CA18052/SIGPMAT/pull/47) quedó integrado en 7635
 - Fase 4, rama security/aura-data-boundary. Se actualizaron privacidad.ts, routes.ts, las pruebas de privacidad y propuestas, visitor.test.mjs, la [guía de AURA](AURA.md) y este registro. La validación del contenido precede a la selección del proveedor y cubre ambos roles del historial.
 - Bloque local de AURA, 4/4 comprobaciones (100 %). Filtrado de campos anidados, rechazo de entradas sensibles, límite exacto de caducidad y rechazo de una propuesta inválida tras reautenticación. Se detectaron fallos en las nuevas pruebas de privacidad antes del cambio. Tras la corrección pasaron 26 pruebas de backend y 16 escenarios de integración en PostgreSQL 18.7. Coincidieron 26 tablas restauradas.
 - El filtro reconoce patrones y puede omitir casos o generar falsos positivos. Solo se emplearon datos ficticios. No se evaluaron respuestas de proveedores externos. Queda verificar el ZIP, la interfaz y la revisión desplegada.
+
+### Control del rol de aplicación · 15 de diciembre de 2026
+
+El [PR #50](https://github.com/CA18052/SIGPMAT/pull/50) quedó integrado en 1fae36c. Render sirvió esa revisión y pasaron las 12 comprobaciones públicas. El mantenedor retiró manualmente los accesos de edición anteriores al proyecto Neon. La revisión de membresías confirmó el cambio. La rotación de contraseñas es una operación separada.
+
+Fase 4, rama ops/role-check. Se actualizaron la guía de despliegue, las instrucciones de permisos, el instalador histórico y la integración de PostgreSQL. Se añadieron la [guía de accesos](ACCESOS.md) y una [consulta de solo lectura](../database/neon/verificar_rol.sql). El instalador comprueba el rol antes de las migraciones y evita pasar las URL como argumentos de procesos externos.
+
+Ensayo técnico local, 3/3 controles (100 %). PostgreSQL 18.7 devolvió el resultado esperado en ocho estados de permisos. Se comprobaron seis casos del instalador con psql simulado y la consulta de lectura se ejecutó en Neon. Pendientes de operación: verificar el usuario efectivo de la conexión desplegada y ensayar el cambio de credenciales en un entorno aislado. No se ejecutó el instalador en producción.
