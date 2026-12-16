@@ -87,3 +87,9 @@ El comando `npm --prefix backend run test:integration` del bloque de preparació
 Repeat the setup block on a fresh disposable cluster. The integration command runs the visitor suite first, then the independent last-slot test. Each candidate must qualify alone. An observer verifies that the second transaction is waiting for the first before commit. Only the specific capacity rejection is accepted. The observer then checks the committed assignment. Session closure rolls back unfinished transactions.
 
 [Prueba del registro con teclado / Keyboard sign-up check](REGISTRO_TECLADO.md)
+
+## Restauración en CI / CI restore drill
+
+Tras las pruebas de integración, el flujo del backend ejecuta [el ensayo](../scripts/ensayar-restauracion-ci.sh) dentro del servicio desechable de PostgreSQL 18. Respalda sigpmat_ci y crea sigpmat_restore con el mismo propietario. Si el destino existe, se detiene. Compara recuentos y resúmenes SHA-256 de filas ordenadas por tabla, valores de secuencias y lecturas de la aplicación. No sube el respaldo. Se reutilizan los roles del clúster. Este control no acredita recuperación de roles, configuración o datos de producción.
+
+After integration tests, the backend workflow runs the drill inside its disposable PostgreSQL 18 service. It restores a private custom archive into a new database and stops if the target exists. It compares row counts, per-table hashes of sorted JSON rows and sequence values, then checks application reads. The archive is not uploaded. This small-fixture check reuses cluster roles and does not test disaster recovery in production.

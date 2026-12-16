@@ -55,3 +55,8 @@ jobs:
           bash scripts/preparar-postgres-ci.sh
           unset PGPASSWORD
           npm --prefix backend run test:integration
+      - name: Ensayar restauración en el servicio PostgreSQL desechable
+        working-directory: .
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: docker exec -i "$PG_CONTAINER" bash -s < scripts/ensayar-restauracion-ci.sh
