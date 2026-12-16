@@ -3,15 +3,16 @@ import type { FormEvent } from 'react';
 import { ApiError, requestApi } from './api';
 import { generarCsv, porcentaje, type Reporte } from './cobertura';
 
-function localDia(fecha:Date){
-  const dos=(n:number)=>String(n).padStart(2,'0');
-  return fecha.getFullYear()+'-'+dos(fecha.getMonth()+1)+'-'+dos(fecha.getDate());
-}
-function inicio(){
-  const f=new Date();f.setDate(f.getDate()-7);return localDia(f);
-}
-function final(){
-  const f=new Date();f.setDate(f.getDate()+30);return localDia(f);
+function periodoInicial() {
+  // La API agrupa los turnos por día civil de El Salvador.
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/El_Salvador', year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(new Date());
+  const { year, month, day } = Object.fromEntries(parts.map(p => [p.type, Number(p.value)]));
+  // UTC solo para sumar días de calendario sin aplicar la zona del dispositivo.
+  const fecha = (offset: number) =>
+    new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
+  return { desde: fecha(-7), hasta: fecha(30) };
 }
 function descargarCsv(reporte:Reporte){
   const csv = generarCsv(reporte);
@@ -24,9 +25,9 @@ function descargarCsv(reporte:Reporte){
 export default function Reportes({
   token,onSesionExpirada
 }:{token:string;onSesionExpirada:()=>void}){
-  const [desde,setDesde]=useState(inicio);
-  const [hasta,setHasta]=useState(final);
-  const [periodo,setPeriodo]=useState({desde:inicio(),hasta:final()});
+  const [periodo,setPeriodo]=useState(periodoInicial);
+  const [desde,setDesde]=useState(periodo.desde);
+  const [hasta,setHasta]=useState(periodo.hasta);
   const [reporte,setReporte]=useState<Reporte|null>(null);
   const [cargando,setCargando]=useState(true);
   const [error,setError]=useState('');
