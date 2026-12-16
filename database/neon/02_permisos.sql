@@ -1,4 +1,4 @@
--- Neon: previamente crear el rol sigpmat_app en la consola de Neon.
+-- Crear sigpmat_app mediante SQL sin privilegios administrativos. Ejecutar verificar_rol.sql antes de aplicar permisos.
 -- Ejecutar con la conexion del propietario del proyecto.
 -- SIGPMAT | Migracion 002 | Accesos del backend
 -- Ejecutar como sigpmat_owner en sigpmat_dev, despues de 001.

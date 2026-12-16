@@ -1,16 +1,14 @@
 # Publicación gratuita de SIGPMAT
 
-El código está preparado para un servicio web de Render y una base PostgreSQL de Neon. La aplicación todavía no tendrá una URL pública hasta que se creen ambos recursos en sus respectivas cuentas.
-
-Trabajaremos con **datos ficticios**. La base del Mac seguirá siendo independiente y no se modificará.
+La [demo de SIGPMAT](https://sigpmat-demo.onrender.com) usa un servicio web de Render y PostgreSQL en Neon. Consulta la [guía de accesos y rotación](ACCESOS.md) antes de crear roles o cambiar credenciales. Usa solo datos ficticios.
 
 ## 1. Base de datos Neon
 
-La base de demostración **ya está instalada** en el proyecto `sigpmat-demo` de Neon, con base `neondb`. Se verificaron las 24 tablas, 176 columnas, 42 claves foráneas, seis triggers, tres roles y los datos ficticios (cuatro departamentos y 16 empleados).
+La demo ya está instalada. El esquema sigpmat contiene 26 tablas en la revisión del 15 de diciembre de 2026. Los scripts históricos de primera instalación cubren una etapa anterior y por sí solos no reproducen el esquema actual.
 
 **No vuelvas a ejecutar las migraciones ni `scripts/configurar_neon_mac.sh` sobre este proyecto**, porque la base ya contiene la estructura.
 
-### Crear las dos cuentas de acceso
+### Referencia histórica para el alta inicial de cuentas (omitir en la demo existente)
 
 1. Abre la [consola de Neon](https://console.neon.tech/) y selecciona el proyecto `sigpmat-demo`.
 2. En **Connect**, elige la base `neondb`, el rol **`sigpmat_app`**, y desactiva la conexión **pooled** para copiar la URL directa. No envíes esa URL por chat ni la guardes en GitHub.
