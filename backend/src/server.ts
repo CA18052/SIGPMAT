@@ -8,6 +8,7 @@ import jwt from '@fastify/jwt';
 import rateLimit from '@fastify/rate-limit';
 import { config } from './config.js';
 import { pool } from './db.js';
+import { comprobarRol } from './rol-db.js';
 import { registrarRutasAutenticacion } from './auth/routes.js';
 import { registrarRutasDepartamentos } from './departamentos/routes.js';
 import { registrarRutasEmpleados } from './empleados/routes.js';
@@ -25,6 +26,7 @@ if (!jwtSecret || !/^[0-9a-f]{96}$/.test(jwtSecret)) {
 }
 
 const app = Fastify({ logger: true });
+pool.on('error', () => app.log.warn('Conexión inactiva de PostgreSQL interrumpida'));
 
 // Apply defaults before authentication and validation. Only successful static
 // responses replace the cache policy below.
@@ -159,6 +161,13 @@ app.addHook('onClose', async () => { await pool.end(); });
 
 try {
   await app.listen({ port: config.appPort, host: config.appHost });
+  if (config.databaseUrl) {
+    void comprobarRol(pool).then(estado => {
+      const mensaje = 'SIGPMAT_DB_ROLE=' + estado;
+      if (estado === 'coincide') app.log.info(mensaje);
+      else app.log.warn(mensaje);
+    });
+  }
 } catch (error) {
   app.log.error(error);
   process.exitCode = 1;
