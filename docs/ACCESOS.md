@@ -28,3 +28,9 @@ El segundo comando es de psql y pide la contraseña sin incluirla en el SQL. Gua
 Project membership, database credentials and application accounts are separate. Check the actual deployment role privately. Run the read-only SQL check above before and after grants. It checks selected privileges and does not establish which role Render uses. For a new installation only, create the restricted login via SQL and set its password interactively in psql.
 
 Before rotating, inventory consumers, test recovery and obtain approval. Plan for downtime, pause writes, change one role at a time and update all consumers securely. Redeploy and check both public endpoints and authenticated database access. Review existing sessions separately. If recovery is needed, synchronize a fresh secret instead of restoring an exposed one. Keep operational details private.
+
+## Verificación del despliegue / Deployment check
+
+Cuando se usa `DATABASE_URL`, el backend consulta una vez por arranque, después de abrir el puerto. Busca `SIGPMAT_DB_ROLE=` en los registros internos del despliegue vigente. `coincide` indica que tanto la sesión como el rol efectivo usan `sigpmat_app`. Si aparece `distinto`, revisa la configuración en privado. Si aparece `indeterminado` o falta la marca, comprueba la disponibilidad de la base antes de concluir. El diagnóstico no bloquea el servicio. Verifica los privilegios por separado con la consulta de esta guía.
+
+With `DATABASE_URL`, the server runs one read-only check after listening. In the current deployment logs, look for `SIGPMAT_DB_ROLE=`. Both session and effective roles must match `sigpmat_app` for `coincide`. Review the connection privately for `distinto`. Check database availability for `indeterminado` or missing evidence. The check does not gate startup or certify privileges. Run the separate permissions check above.
