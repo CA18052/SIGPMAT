@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { registrarVisitante } from './api';
+
+const NO_COINCIDEN = 'Las contraseñas no coinciden.';
 
 export default function RegistroPublico({
   onVolver,onCreada
@@ -12,6 +14,16 @@ export default function RegistroPublico({
   const [error,setError]=useState('');
   const [procesando,setProcesando]=useState(false);
 
+  const repeticion = useRef<HTMLInputElement>(null);
+  const discordancia = error === NO_COINCIDEN;
+
+  useEffect(() => {
+    if (!discordancia) return;
+    if (contrasena === confirmar) {
+      setError('');
+    }
+  }, [discordancia, contrasena, confirmar]);
+
   async function registrar(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
     if(procesando)return;
@@ -20,7 +32,12 @@ export default function RegistroPublico({
       setError('Introduce exactamente dos letras mayúsculas seguidas de cinco números.');
       return;
     }
-    if(contrasena!==confirmar){setError('Las contraseñas no coinciden.');return;}
+    if (contrasena !== confirmar) {
+      setError(NO_COINCIDEN);
+      repeticion.current?.focus();
+      repeticion.current?.scrollIntoView({ block: 'center' });
+      return;
+    }
     if(contrasena.length<12){setError('La contraseña debe contener al menos 12 caracteres.');return;}
     setProcesando(true);
     try{
@@ -53,9 +70,11 @@ export default function RegistroPublico({
       </label>
       <label className="field">Repetir contraseña
         <input required type="password" autoComplete="new-password"
+          ref={repeticion} aria-invalid={discordancia}
+          aria-describedby={discordancia ? 'registro-error' : undefined}
           value={confirmar} onChange={e=>setConfirmar(e.target.value)}/>
       </label>
-      {error&&<div className="alert" role="alert">{error}</div>}
+      {error&&<div id="registro-error" className="alert" role="alert">{error}</div>}
       <button type="submit" className="button primary full" disabled={procesando}>
         {procesando?'Creando acceso…':'Crear cuenta de lectura'}
       </button>
