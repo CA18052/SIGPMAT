@@ -9,6 +9,18 @@ export type Reporte={
 };
 export function porcentaje(a:Area){return a.cupos>0?Math.round(a.cubiertos*100/a.cupos):0;}
 
+// La instalación actual usa la misma zona que la consulta de cobertura.
+export function periodoInicial(ahora = new Date(), zona = 'America/El_Salvador') {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: zona, year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(ahora);
+  const { year, month, day } = Object.fromEntries(parts.map(p => [p.type, Number(p.value)]));
+  // UTC solo para sumar días de calendario sin aplicar la zona del dispositivo.
+  const fecha = (offset: number) =>
+    new Date(Date.UTC(year, month - 1, day + offset)).toISOString().slice(0, 10);
+  return { desde: fecha(-7), hasta: fecha(30) };
+}
+
 function celdaCsv(v:unknown){
   let s=String(v??'');
   // Anteponer un apóstrofo a posibles fórmulas, incluso tras espacios.
