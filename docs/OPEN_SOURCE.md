@@ -218,3 +218,7 @@ Revisión de publicación del 16 de diciembre de 2026. Versión de desarrollo 0.
 ### Fase 4 · Concurrencia en la última plaza
 
 Rama `test/last-slot`, [#44](https://github.com/CA18052/SIGPMAT/issues/44). Se incorporó [la prueba](../backend/tests/integration/last-slot.test.mjs) al comando de integración de backend/package.json. Guía en [TESTING.md](TESTING.md). Se cumplieron 4/4 criterios locales del asunto en tres clústeres nuevos de PostgreSQL 18.7. En cada uno pasaron las 20 pruebas anteriores y la nueva. Dos empleados elegibles por separado, espera comprobada por una tercera sesión, primera operación confirmada y segunda rechazada por cupos completos (23514), una fila activa. El cierre de conexiones revierte transacciones pendientes. No se modificó el esquema. Quedan la revisión móvil y el CSV del hito. Verificación de CI en el PR.
+
+### Fase 4 · Exportación de cobertura (#43)
+
+Rama `test/coverage-csv`. Se separó la función pura en frontend/src/cobertura.ts y se mantuvo la descarga en Reportes.tsx. Se añadieron pruebas en frontend/tests/cobertura.test.mjs. Criterios locales 4/4. Compilación y 16 pruebas del frontend aprobadas. LibreOfficeDev Calc 26.8.0.0.alpha0 importó en modo sin interfaz el CSV sintético en UTF-8 con punto y coma. La hoja guardada como XLSX conservó ocho columnas, la tilde, las comillas y el punto y coma dentro de una celda, los valores 0 y 33, la fila TOTAL y el nombre con prefijo de fórmula como texto. No se verificaron otros programas de hojas de cálculo.
