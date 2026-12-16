@@ -532,12 +532,19 @@
   .app-layout{display:block;min-height:0}
   .main{display:block!important;width:100%!important}
   .content{padding:0!important;margin:0!important;max-width:none!important}
-  .report-view{display:grid;gap:12px}
+  .report-view{display:block}
+  .report-view > * + *{margin-top:12px}
+  .report-view .report-progress-item,.report-view tr{break-inside:avoid}
+  .report-view .report-progress-panel,.report-view .report-table-panel{break-inside:auto;overflow:visible}
+  .report-view .table-wrap{overflow:visible}
+  .report-view .panel-heading{break-after:avoid}
+  .report-view thead{display:table-header-group}
   .report-hero,.report-summary-panel,.report-progress-panel,.report-table-panel,.report-metric{
     box-shadow:none!important;break-inside:avoid;border-color:#ddd!important
   }
   .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .report-panels{grid-template-columns:minmax(0,1fr) 210px}
+  .report-panels{display:flex;flex-direction:column-reverse;align-items:stretch}
+  .report-summary-panel{display:flex;align-items:center;justify-content:space-around;gap:12px}
   .report-ring{width:140px;height:140px}
   .report-ring strong{font-size:28px}
   .report-progress{gap:12px}

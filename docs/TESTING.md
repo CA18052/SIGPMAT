@@ -107,3 +107,13 @@ npm --prefix frontend run test:browser
 Para usar otro Chromium local define `CHROME_BIN` con la ruta absoluta al ejecutable. La [prueba](../frontend/tests/browser/cobertura.mjs) intercepta las solicitudes de la página y usa archivos de dist y datos ficticios. No requiere servidor ni cuentas. En 320, 390 y 1280 px comprueba acceso, corrección de clave sin registro, reporte de visitante, foco de la tabla y CSV descargado. En los anchos pequeños también prueba desplazamiento horizontal dentro de la tabla con la flecha derecha. Se aplican las reglas automatizables de axe-core etiquetadas WCAG 2.0 y 2.1 A y AA en tres vistas. No cubre todos los estados ni sustituye la [prueba manual](REGISTRO_TECLADO.md), un lector de pantalla o un teléfono real.
 
 Run the commands above from the repository root with Node 24 and installed Chrome. Set `CHROME_BIN` to an absolute Chromium executable path if needed. Playwright Core intercepts page requests and serves built files and synthetic responses. No accounts or running server are required. At three widths the test checks sign-in, registration correction without submission, visitor reports, table focus and downloaded CSV content. At narrow widths it also checks keyboard scrolling within the table. Automated axe-core WCAG 2.0 and 2.1 A/AA checks cover three views, not every state or assistive technology.
+
+### Impresión A4 y autorización diferida / A4 printing and delayed approval
+
+Con la interfaz compilada y Chromium instalado, ejecuta desde la raíz en Bash
+`PRINT_PDF=/tmp/cobertura.pdf npm --prefix frontend run test:browser`.
+Para un ejecutable local puedes añadir `CHROME_BIN` al entorno. La prueba comprueba el botón y genera el PDF mediante Chromium. Revisa el archivo aparte. Debe incluir del 1 al 3 de diciembre de 2026, áreas 01 a 50 sin cortes entre nombre y cifras, seis columnas con encabezados repetidos y «Sin Cupos» al final, sin navegación. La paginación puede variar.
+
+La integración de visitante usa PostgreSQL desechable. Tras cancelar un turno antes de autorizar la propuesta de AURA, espera HTTP 409, turno cancelado y cero asignaciones activas. No llama al proveedor de IA.
+
+With the frontend built and Chromium installed, run the command above from the root. The test checks the print button and generates an A4 PDF. Inspect it separately for December 1–3, 2026, areas 01–50 with their figures, six columns with repeated headings, a final “Sin Cupos” and no navigation. Page count can vary. The disposable PostgreSQL test cancels a shift before approval and checks HTTP 409, canceled status and zero active assignments without calling an AI provider.

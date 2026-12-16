@@ -121,6 +121,32 @@ async function testViewport(browser, width) {
     await page.keyboard.press('ArrowRight');
     await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
   }
+  if (width === 1280) {
+    const areas = Array.from({ length: 50 }, (_, index) => ({
+      ...totales, id_departamento: String(index + 1),
+      departamento: 'Área ' + String(index + 1).padStart(2, '0') + ' · Cirugía General y Hospitalización de Especialidades',
+      ...(index === 49 ? { cupos: 0, cubiertos: 0, faltantes: 0 } : {})
+    }));
+    await page.route('**/api/reportes/cobertura?*', route => route.fulfill({ json: {
+      desde: '2026-12-01', hasta: '2026-12-03', porcentaje: 33, departamentos: areas,
+      totales: { turnos: 200, abiertos: 150, cancelados: 50, cupos: 147, cubiertos: 49, faltantes: 98 }
+    } }));
+    await to.fill('2026-12-03');
+    await query.click();
+    await region.getByText(areas[49].departamento).waitFor();
+    await page.evaluate(() => { window.print = () => { window.printCalled = true; }; });
+    await page.getByRole("button", { name: "Imprimir / Guardar PDF" }).click();
+    assert.equal(await page.evaluate(() => window.printCalled), true);
+    await page.emulateMedia({ media: 'print' });
+    await page.setViewportSize({ width: 688, height: 1017 });
+    await page.pdf({ format: 'A4', preferCSSPageSize: true, path: process.env.PRINT_PDF });
+    const firstProgress = page.locator('.report-progress-item').first();
+    assert.equal(await firstProgress.evaluate(el => getComputedStyle(el).breakInside), 'avoid');
+    assert.equal(await region.locator('tbody tr').count(), 50);
+    assert.equal(await region.locator('th').count(), 6);
+    assert.equal(await download.isVisible(), false);
+    assert.equal(await region.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  }
   assert.deepEqual(writes, ['/api/auth/login']);
   await page.close();
   console.log('OK', width, 'px');

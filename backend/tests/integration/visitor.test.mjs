@@ -318,7 +318,7 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
   // Nueva instancia para aislar los límites por minuto sin modificar las políticas.
   await stopApi();
   const stopPersonal = await startApi();
-  await t.test('AURA exige autorización para dar de alta y asignar personal', async () => {
+  await t.test('AURA exige autorización para dar de alta y asignar personal', async t => {
     const { rows: [area] } = await db.query(
       'SELECT id_departamento FROM sigpmat.departamentos WHERE codigo=$1', [departamento.codigo]);
     const { rows: [cargo] } = await db.query(
@@ -359,5 +359,28 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     const replay = await execute(asignar, 409);
     assert.match(replay.error, /ya fue procesada/);
     assert.deepEqual((await assignments()).rows, expected);
+
+    await t.test('Una propuesta válida deja de ser ejecutable si se cancela el turno', async () => {
+      const { rows: [future] } = await db.query(
+        `INSERT INTO sigpmat.turnos(id_departamento,tipo_turno,inicio_at,fin_at,creado_por,estado)
+         VALUES ($1,'diurno',now()+interval '12 days',now()+interval '12 days 8 hours',$2,'abierto')
+         RETURNING id_turno`, [area.id_departamento, user]);
+      const { rows: [opening] } = await db.query(
+        `INSERT INTO sigpmat.requerimientos_turno(id_turno,id_cargo,cupos_requeridos)
+         VALUES ($1,$2,1) RETURNING id_requerimiento`, [future.id_turno, cargo.id_cargo]);
+      const pending = crearPropuesta(user, 'asignar_empleado', '/api/turnos/' + future.id_turno + '/asignaciones',
+        { ...opening, id_empleado }, 'Asignación de ensayo');
+      await db.query("UPDATE sigpmat.turnos SET estado='cancelado' WHERE id_turno=$1", [future.id_turno]);
+      const rejected = await execute(pending, 409);
+      assert.equal(rejected.codigo, 'AURA_OPERACION_RECHAZADA');
+      assert.equal(rejected.error, 'El turno no está abierto');
+      const state = await db.query(
+        `SELECT t.estado, count(a.id_asignacion)::int AS activas
+           FROM sigpmat.turnos t JOIN sigpmat.requerimientos_turno r USING (id_turno)
+           LEFT JOIN sigpmat.asignaciones_turno a ON a.id_requerimiento=r.id_requerimiento
+             AND a.estado IN ('asignada','confirmada')
+           WHERE t.id_turno=$1 GROUP BY t.estado`, [future.id_turno]);
+      assert.deepEqual(state.rows, [{ estado: 'cancelado', activas: 0 }]);
+    });
   });
 });
