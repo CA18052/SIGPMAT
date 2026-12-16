@@ -204,3 +204,7 @@ Ensayo técnico local, 3/3 controles (100 %). PostgreSQL 18.7 devolvió el resul
 ### Fase 4 · Verificar el rol en ejecución
 
 Rama `security/runtime-role`. El servidor registra un diagnóstico interno de identidad por arranque con DATABASE_URL. Archivos de referencia en [accesos](ACCESOS.md), [diagnóstico](../backend/src/rol-db.ts), [servidor](../backend/src/server.ts) y [pruebas](../backend/tests/rol-db.test.ts). Verificación local completada en 3 de 3 grupos (100 % local): 30 pruebas unitarias del backend, 18 de integración y cuatro estados reales en PostgreSQL 18.7, incluida la diferencia entre usuario de sesión y rol efectivo. La evidencia de despliegue se registra en el PR. Una discrepancia exige revisión privada antes de cambiar credenciales. La fase permanece abierta.
+
+### Fase 4 · Ejecución única de propuestas AURA
+
+Rama `test/aura-single-use`. En [la integración de PostgreSQL](../backend/tests/integration/visitor.test.mjs) se envía una propuesta firmada de turno con dos confirmaciones independientes en paralelo. Criterios locales cumplidos 3/3 (100 % de este caso): ningún turno antes de ejecutar, una aceptación y un rechazo por duplicado, un único turno nuevo con dos cupos. Tres ejecuciones locales de 19/19 en PostgreSQL 18.7. Sin proveedor de IA ni datos reales. El primer ensayo llegó al límite de solicitudes. Se consolidó la comprobación de confirmación inválida en el caso de reutilización, conservando el límite. Quedan fuera de esta prueba la generación del modelo y los otros tipos de propuesta. Seguimiento del despliegue en el PR.

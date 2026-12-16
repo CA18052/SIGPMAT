@@ -34,12 +34,13 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
 
   // No inherited dotenv file, provider keys or production connection string.
   const cwd = await mkdtemp(join(tmpdir(), 'sigpmat-test-'));
+  const testSecret = randomBytes(48).toString('hex');
   const api = spawn(process.execPath, [fileURLToPath(new URL('../../dist/server.js', import.meta.url))], {
     cwd, stdio: ['ignore', 'ignore', 'inherit'],
     env: {
       NODE_ENV: 'test', PORT: '30594', PGHOST: '127.0.0.1', PGPORT: port,
       PGDATABASE: 'sigpmat_ci', PGUSER: 'sigpmat_app', PGPASSWORD: password,
-      JWT_SECRET: randomBytes(48).toString('hex')
+      JWT_SECRET: testSecret
     }
   });
   t.after(async () => {
@@ -184,7 +185,7 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
   });
   await t.test('Una confirmación no sustituye una propuesta válida de AURA', async () => {
     const body = { ticket: 'x'.repeat(120) };
-    await request('aura/ejecutar', 428, admin, body);
+    // La reutilización comprueba el 428 dentro del límite de cinco llamadas por minuto.
     const confirmation = await confirm('/api/aura/ejecutar');
     await request('aura/ejecutar', 410, admin, body, confirmation);
     await request('aura/ejecutar', 428, admin, body, confirmation);
@@ -265,5 +266,47 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     const nextDay = await request(report('2028-03-01'), 200, admin);
     assert.equal(nextDay.totales.cupos, 8);
     assert.equal(nextDay.totales.turnos, 1);
+  });
+
+  await t.test('Dos confirmaciones simultáneas de una propuesta AURA crean un único turno', async () => {
+    const previous = process.env.JWT_SECRET;
+    process.env.JWT_SECRET = testSecret;
+    const { crearPropuesta } = await import('../../dist/aura/propuestas.js').finally(() => {
+      if (previous === undefined) delete process.env.JWT_SECRET;
+      else process.env.JWT_SECRET = previous;
+    });
+    const area = await db.query('SELECT id_departamento FROM sigpmat.departamentos WHERE codigo=$1',
+      [departamento.codigo]);
+    const cargo = await db.query(
+      "INSERT INTO sigpmat.cargos(nombre,categoria) VALUES ('QA AURA','medico') RETURNING id_cargo");
+    const datos = {
+      id_departamento: area.rows[0].id_departamento, id_cargo: cargo.rows[0].id_cargo,
+      tipo_turno: 'diurno', inicio_at: '2030-04-10T08:00:00-06:00', fin_at: '2030-04-10T16:00:00-06:00',
+      cupos_requeridos: 2, prioridad: 'normal'
+    };
+    const totalTurnos = () => count('SELECT count(*)::int AS n FROM sigpmat.turnos');
+    const inicial = await totalTurnos();
+    const { ticket } = crearPropuesta(adminUser.rows[0].id_usuario, 'crear_turno', '/api/turnos',
+      datos, 'Turno de prueba');
+    const ruta = '/api/aura/ejecutar';
+    const confirmations = [await confirm(ruta), await confirm(ruta)];
+    assert.notEqual(confirmations[0], confirmations[1]);
+    assert.equal(await totalTurnos(), inicial);
+    const responses = await Promise.all(confirmations.map(confirmation => fetch(base + 'aura/ejecutar', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(4000),
+      headers: { authorization: 'Bearer ' + admin, 'content-type': 'application/json',
+        'x-sigpmat-confirmacion': confirmation },
+      body: JSON.stringify({ ticket })
+    })));
+    assert.deepEqual(responses.map(r => r.status).sort(), [200, 409]);
+    for (const response of responses) {
+      const body = await response.json();
+      if (response.ok) assert.equal(body.ejecutado, true);
+      else assert.match(body.error, /ya fue procesada/);
+    }
+    const result = await db.query(
+      'SELECT cupos_requeridos FROM sigpmat.requerimientos_turno WHERE id_cargo=$1', [datos.id_cargo]);
+    assert.equal(await totalTurnos(), inicial + 1);
+    assert.deepEqual(result.rows, [{ cupos_requeridos: 2 }]);
   });
 });
