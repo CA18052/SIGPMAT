@@ -16,8 +16,15 @@ const fixtures = {
   '/api/empleados': { empleados: [] },
   '/api/aura/estado': { habilitada: false },
   '/api/reportes/cobertura': {
-    desde: '2026-12-01', hasta: '2026-12-02', totales, porcentaje: 33, nota: 'Ensayo',
-    departamentos: [{ ...totales, id_departamento: '1', departamento: nombre }]
+    desde: '2026-12-01', hasta: '2026-12-02', porcentaje: 60, nota: 'Ensayo',
+    totales: { turnos: 7, abiertos: 5, cancelados: 2, cupos: 10, cubiertos: 6, faltantes: 4 },
+    departamentos: [
+      { ...totales, id_departamento: '1', departamento: nombre },
+      { id_departamento: '2', departamento: 'Pediatría', turnos: 2, abiertos: 2,
+        cancelados: 0, cupos: 7, cubiertos: 5, faltantes: 2 },
+      { id_departamento: '3', departamento: 'Consulta', turnos: 1, abiertos: 0,
+        cancelados: 1, cupos: 0, cubiertos: 0, faltantes: 0 }
+    ]
   }
 };
 
@@ -109,12 +116,24 @@ async function testViewport(browser, width) {
   await download.waitFor();
   await check(page, width, 'Cobertura');
   const region = page.getByRole('region', { name: 'Resumen departamental' });
-  assert.match(await region.innerText(), /33%/);
+  // 6 de 10 cupos, no el promedio de los porcentajes departamentales.
+  assert.deepEqual(await page.locator('.report-metric strong').allTextContents(), ['7', '10', '6', '4']);
+  assert.equal(await page.locator('.report-ring strong').textContent(), '60%');
+  assert.deepEqual(await region.locator('tbody tr').evaluateAll(rows =>
+    rows.map(row => Array.from(row.cells, cell => cell.textContent))
+  ), [
+    [nombre, '4', '3', '1', '2', '33%'],
+    ['Pediatría', '2', '7', '5', '2', '71%'],
+    ['Consulta', '1', '0', '0', '0', 'Sin cupos']
+  ]);
   const [file] = await Promise.all([page.waitForEvent('download'), download.press('Enter')]);
   assert.equal(file.suggestedFilename(), 'SIGPMAT_Cobertura_2026-12-01_2026-12-02.csv');
   const rows = (await readFile(await file.path(), 'utf8')).split('\r\n');
   assert.equal(rows[1], '"' + nombre + '";"4";"3";"1";"3";"1";"2";"33"');
-  assert.equal(rows[2], '"TOTAL";"4";"3";"1";"3";"1";"2";"33"');
+  assert.equal(rows.length, 5);
+  assert.equal(rows[2], '"Pediatría";"2";"2";"0";"7";"5";"2";"71"');
+  assert.equal(rows[3], '"Consulta";"1";"0";"1";"0";"0";"0";"0"');
+  assert.equal(rows[4], '"TOTAL";"7";"5";"2";"10";"6";"4";"60"');
   await page.keyboard.press('Tab');
   assert.ok(await region.evaluate(el => el === document.activeElement));
   if (width < 900) {
