@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffectEvent, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError, requestApi } from './api';
 import { generarCsv, porcentaje, type Reporte } from './cobertura';
@@ -30,18 +30,35 @@ export default function Reportes({
   const [reporte,setReporte]=useState<Reporte|null>(null);
   const [cargando,setCargando]=useState(true);
   const [error,setError]=useState('');
-  const cargar=useCallback(async()=>{
-    setCargando(true);setError('');
-    try{
-      const q=new URLSearchParams(periodo);
-      const res=await requestApi<Reporte>('/api/reportes/cobertura?'+q.toString(),token);
-      setReporte(res);
-    }catch(e){
-      if(e instanceof ApiError&&e.status===401){onSesionExpirada();return;}
-      setError(e instanceof Error?e.message:'No se pudo consultar la cobertura.');
-    }finally{setCargando(false);}
-  },[periodo,token,onSesionExpirada]);
-  useEffect(()=>{void cargar();},[cargar]);
+  const expirar = useEffectEvent(onSesionExpirada);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function cargar() {
+      setCargando(true);
+      setError('');
+      setReporte(null);
+      try {
+        const q = new URLSearchParams(periodo);
+        const res = await requestApi<Reporte>('/api/reportes/cobertura?' + q, token, { signal });
+        if (signal.aborted) return;
+        if (res.desde !== periodo.desde || res.hasta !== periodo.hasta) {
+          setError('El reporte recibido no corresponde al período solicitado.');
+          return;
+        }
+        setReporte(res);
+      } catch (e) {
+        if (signal.aborted) return;
+        if (e instanceof ApiError && e.status === 401) { expirar(); return; }
+        setError(e instanceof Error ? e.message : 'No se pudo consultar la cobertura.');
+      } finally {
+        if (!signal.aborted) setCargando(false);
+      }
+    }
+    void cargar();
+    return () => controller.abort();
+  }, [periodo, token]);
+  const fechasEditadas = desde !== periodo.desde || hasta !== periodo.hasta;
   const progreso=useMemo(()=>(reporte?.departamentos||[]).filter(a=>a.cupos>0),[reporte]);
   function aplicar(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
@@ -59,8 +76,8 @@ export default function Reportes({
         <p>Analiza la distribución de turnos y detecta áreas con necesidades de personal, usando cifras reales de PostgreSQL.</p>
       </div>
       <form className="report-period" onSubmit={aplicar}>
-        <label>Desde<input type="date" required value={desde} onChange={e=>setDesde(e.target.value)}/></label>
-        <label>Hasta<input type="date" required value={hasta} onChange={e=>setHasta(e.target.value)}/></label>
+        <label>Desde<input type="date" required value={desde} onChange={e=>{setDesde(e.target.value);setError('');}}/></label>
+        <label>Hasta<input type="date" required value={hasta} onChange={e=>{setHasta(e.target.value);setError('');}}/></label>
         <button type="submit" className="button primary" disabled={cargando}>Consultar</button>
       </form>
     </section>
@@ -69,7 +86,10 @@ export default function Reportes({
       <span className="report-skeleton"/><span className="report-skeleton"/><span className="report-skeleton"/>
       <p>Calculando cobertura por departamento…</p>
     </div>}
-    {!cargando&&reporte&&<>
+    {!cargando && !error && (fechasEditadas || !reporte) && (
+      <p role="status">Pulsa Consultar para ver el período seleccionado.</p>
+    )}
+    {!cargando && !fechasEditadas && !error && reporte && <>
       <div className="report-metrics">
         <div className="report-metric"><span>Turnos del período</span><strong>{reporte.totales.turnos}</strong><small>{reporte.totales.abiertos} abiertos</small></div>
         <div className="report-metric"><span>Cupos solicitados</span><strong>{reporte.totales.cupos}</strong><small>En turnos abiertos</small></div>

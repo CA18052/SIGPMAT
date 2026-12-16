@@ -240,3 +240,7 @@ Corte público del 16 de diciembre antes de #58. 0 estrellas y 0 forks. Las úni
 ### Fases 4 y 7 · Cobertura en pantalla pequeña
 
 Rama `test/mobile-coverage`. En la primera candidata se detectaron contraste insuficiente, discrepancias entre etiquetas visibles y nombres accesibles y una tabla sin acceso por teclado. Se ajustaron App.tsx, Reportes.tsx y styles.css. Prueba en frontend/tests/browser con Playwright Core y axe-core solo de desarrollo, incorporada al flujo del frontend. [Guía](TESTING.md). Ensayo local con Chromium 158 en 3/3 anchos, tres vistas por ancho, foco, navegación y descarga de CSV con datos sintéticos. Comprobación limitada a las vistas ensayadas. Pendientes de verificación en teléfono y con lector de pantalla.
+
+### Fases 4 y 7 · Vigencia del reporte
+
+Rama `fix/coverage-period`. En 3d05a90 se reprodujo un fallo en Reportes.tsx con una respuesta 503 simulada. Tras cambiar el período se podía descargar el CSV de la consulta anterior. Ahora se ocultan los datos al editar, se descartan respuestas con fechas ajenas al período solicitado y se cancela la consulta al desmontar. El ensayo en frontend/tests/browser/cobertura.mjs cubre edición, respuesta con fechas incorrectas, indisponibilidad temporal y recuperación con CSV de las fechas correctas. Validación local en 3/3 anchos. La prueba usa respuestas sintéticas.

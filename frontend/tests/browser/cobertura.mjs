@@ -45,6 +45,15 @@ async function testViewport(browser, width) {
     const path = url.pathname;
     if (req.method() !== 'GET') writes.push(path);
     if (url.origin !== origin) return route.abort();
+    if (path === '/api/reportes/cobertura') {
+      const desde = url.searchParams.get('desde');
+      const hasta = url.searchParams.get('hasta');
+      if (desde === '2026-10-01' && hasta === '2026-10-02') return route.fulfill({ json: fixtures[path] });
+      if (desde === '2026-11-01' && hasta === '2026-11-02') {
+        return route.fulfill({ status: 503, json: { error: 'Error de prueba' } });
+      }
+      return route.fulfill({ json: { ...fixtures[path], desde, hasta } });
+    }
     if (Object.hasOwn(fixtures, path)) return route.fulfill({ json: fixtures[path] });
     if (path === '/') return route.fulfill({ path: 'dist/index.html' });
     if (/^\/assets\/[\w.-]+\.(css|js)$/.test(path)) return route.fulfill({ path: 'dist' + path });
@@ -77,6 +86,26 @@ async function testViewport(browser, width) {
   if (width < 900) await button('Abrir menú de navegación').press('Enter');
   await button(/Reportes y análisis/).press('Enter');
   const download = button('Descargar CSV');
+  await download.waitFor();
+  const from = page.getByLabel('Desde', { exact: true });
+  const to = page.getByLabel('Hasta', { exact: true });
+  const query = button('Consultar');
+  await from.fill('2026-10-01');
+  await to.fill('2026-10-02');
+  await page.getByText(/Pulsa Consultar/).waitFor();
+  assert.equal(await download.count(), 0);
+  await query.click();
+  await page.getByText(/no corresponde al período/).waitFor();
+  assert.equal(await download.count(), 0);
+  await from.fill('2026-11-01');
+  await to.fill('2026-11-02');
+  await query.click();
+  await page.getByText('Error de prueba').waitFor();
+  assert.equal(await download.count(), 0, 'No se debe exportar el período anterior tras un fallo');
+  assert.equal(await page.locator('.report-metrics').count(), 0);
+  await from.fill('2026-12-01');
+  await to.fill('2026-12-02');
+  await query.click();
   await download.waitFor();
   await check(page, width, 'Cobertura');
   const region = page.getByRole('region', { name: 'Resumen departamental' });
