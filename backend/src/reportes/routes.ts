@@ -210,10 +210,10 @@ export function registrarRutasReportes(app:FastifyInstance):void {
             JOIN sigpmat.especialidades sp ON sp.id_especialidad=ee.id_especialidad
             WHERE ee.id_empleado=e.id_empleado
               AND ee.id_especialidad=r.id_especialidad AND sp.activo=TRUE
-              AND ee.fecha_acreditacion<=t.inicio_at::date
-              AND ee.vigente_desde<=t.inicio_at::date
+              AND ee.fecha_acreditacion<=(t.inicio_at AT TIME ZONE 'America/El_Salvador')::date
+              AND ee.vigente_desde<=(t.inicio_at AT TIME ZONE 'America/El_Salvador')::date
               AND (ee.vigente_hasta IS NULL OR
-                ee.vigente_hasta>=(t.fin_at-interval '1 microsecond')::date)
+                ee.vigente_hasta>=((t.fin_at-interval '1 microsecond') AT TIME ZONE 'America/El_Salvador')::date)
           ))
           AND NOT EXISTS (
             SELECT 1 FROM sigpmat.asignaciones_turno ax

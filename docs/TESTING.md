@@ -80,6 +80,14 @@ La misma suite compara el período inicial calculado en JavaScript con el calend
 
 Run visitor integration from a full checkout with Node 24. The test passes the real API response to the frontend CSV generator and checks each department and the weighted total (6 of 10). Slots on canceled shifts are excluded. A separate test compares the initial date range with PostgreSQL for five instants in each of two time zones. The deployed reporting zone remains America/El_Salvador. These tests do not establish tenant isolation.
 
+### Vigencia al asignar / Assignment dates
+
+Las sugerencias y la asignación por API usan el calendario de America/El_Salvador para comprobar la especialidad. El turno incluye el inicio y excluye el fin. Si empieza el 31 de diciembre a las 21:00 y termina a medianoche, basta una acreditación válida el 31. Si termina a la 01:00, debe cubrir también el 1 de enero. Una acreditación que empieza el día 1 llega tarde en ambos casos.
+
+La integración inicia la API con sesiones PostgreSQL en UTC y America/El_Salvador. Comprueba candidatos, respuestas 409 y 201, filas guardadas y rechazo de una propuesta firmada de AURA sin llamar a un proveedor. Un ensayo separado en Madrid mide días civiles de 23 y 25 horas. La escritura por API usa `SET LOCAL TIME ZONE` dentro de la transacción para que el disparador valide las mismas fechas. Esto no cambia la zona de la base ni cubre escrituras SQL directas desde otras aplicaciones.
+
+Suggestions and API assignments use Salvadoran calendar dates for specialty validity. A shift ending at midnight excludes the next day. A shift continuing into that day requires coverage for both dates. Integration runs with UTC and Salvadoran database sessions, including a rejected AURA proposal. The transaction-local time zone applies only to the API write. Direct SQL writers retain their own session settings.
+
 ## Respuestas HTTP / HTTP responses
 
 La suite comprueba en las peticiones de la API que Cache-Control tenga el valor no-store, X-Content-Type-Options use nosniff y Referrer-Policy use no-referrer. Incluye respuestas de éxito, errores de permisos y una ruta desconocida. Fastify conserva no-cache para el HTML y una hora de caché para recursos estáticos entregados correctamente.

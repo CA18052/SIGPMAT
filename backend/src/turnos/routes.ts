@@ -324,14 +324,24 @@ export function registrarRutasTurnos(app: FastifyInstance): void {
     if (!vinculos[0]?.vigente) {
       return reply.code(409).send({error:'El empleado no tiene adscripción vigente en este departamento durante el turno'});
     }
+    const client = await pool.connect();
     try {
-      const result=await pool.query<{id_asignacion:string}>(
+      await client.query('BEGIN');
+      // El trigger convierte timestamptz a date. Limitar la zona a esta transacción.
+      await client.query("SET LOCAL TIME ZONE 'America/El_Salvador'");
+      const result=await client.query<{id_asignacion:string}>(
         "INSERT INTO sigpmat.asignaciones_turno (id_requerimiento,id_empleado,origen,estado,asignado_por) " +
         "VALUES ($1::bigint,$2::bigint,'manual','asignada',$3::bigint) RETURNING id_asignacion::text",
         [id_requerimiento,id_empleado,usuario.id_usuario]
       );
+      await client.query('COMMIT');
       return reply.code(201).send({asignacion:{id_asignacion:result.rows[0].id_asignacion}});
-    } catch (e) { return respuestaError(request,reply,e); }
+    } catch (e) {
+      await rollback(client);
+      return respuestaError(request,reply,e);
+    } finally {
+      client.release();
+    }
   });
 
   app.patch<{ Params: Params }>('/api/asignaciones/:id/cancelar', {
