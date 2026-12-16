@@ -226,3 +226,7 @@ Rama `test/coverage-csv`. Se separó la función pura en frontend/src/cobertura.
 ### Fase 7 · Registro con teclado (#42)
 
 Rama `fix/registro-teclado`. RegistroPublico.tsx devuelve el foco a la repetición y retira la alerta al coincidir las claves. Guía enlazada desde TESTING.md. [Resultados y límites](REGISTRO_TECLADO.md). Criterios locales 4/4, tres recorridos sin POST, 16 pruebas del frontend y compilación aprobadas. Pendiente validar con tecnología de asistencia y dispositivo físico antes de afirmar compatibilidad general.
+
+### Fase 5 · Restauración en CI
+
+Rama `ci/restore-check`. Se añadió scripts/ensayar-restauracion-ci.sh al flujo backend-ci.yml y se actualizó TESTING.md. PostgreSQL 18.7 local desechable tras 21 pruebas de integración. Criterios locales 3/3, restauración en base nueva, comparación de datos y lectura con sigpmat_app, rechazo de un destino existente. Sin cambios de esquema ni acceso a producción. La ejecución en contenedor se registra en el PR. La recuperación completa de un clúster sigue fuera del alcance de esta prueba.
