@@ -116,13 +116,6 @@ export function registrarRutasAura(app:FastifyInstance):void{
     if(!u)return reply;
     if(!u.roles.some(r=>['ADMIN_GENERAL','JEFE_AREA','VISITANTE_LECTURA'].includes(r)))
       return reply.code(403).send({error:'No tienes acceso al asistente.'});
-    const proveedor=seleccionarProveedorAura();
-    if(!proveedor)return reply.code(503).send({
-      error:'AURA aún no tiene configurado el proveedor de IA seleccionado.',
-      solucion:(process.env.AURA_PROVEEDOR?.trim().toLowerCase()||'groq')==='groq'
-        ? 'Configura GROQ_API_KEY en Render para utilizar la cuota gratuita de Groq.'
-        : 'Revisa OPENAI_API_KEY y la facturación de OpenAI Platform.'
-    });
     const {mensaje,historial=[]}=request.body;
     if(datosSensibles(mensaje)||historial.some(m=>datosSensibles(m.contenido)))
       return reply.code(422).send({
@@ -130,6 +123,13 @@ export function registrarRutasAura(app:FastifyInstance):void{
         error:'No envíes DUI, teléfonos, correos, claves ni tokens en el chat.',
         solucion:'Utiliza los formularios seguros del sistema para datos personales.'
       });
+    const proveedor=seleccionarProveedorAura();
+    if(!proveedor)return reply.code(503).send({
+      error:'AURA aún no tiene configurado el proveedor de IA seleccionado.',
+      solucion:(process.env.AURA_PROVEEDOR?.trim().toLowerCase()||'groq')==='groq'
+        ? 'Configura GROQ_API_KEY en Render para utilizar la cuota gratuita de Groq.'
+        : 'Revisa OPENAI_API_KEY y la facturación de OpenAI Platform.'
+    });
     const fecha=new Intl.DateTimeFormat('es-SV',{
       timeZone:'America/El_Salvador',weekday:'long',year:'numeric',month:'2-digit',
       day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false

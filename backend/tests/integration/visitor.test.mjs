@@ -104,6 +104,18 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     await request('aura/ejecutar', 403, token, { ticket: 'x'.repeat(120) });
     assert.equal(await count('SELECT count(*)::int AS n FROM sigpmat.turnos'), 0);
   });
+  await t.test('AURA protege el mensaje y el historial incluso sin proveedor configurado', async () => {
+    const dato = 'demo@example.invalid';
+    for (const body of [
+      { mensaje: dato },
+      { mensaje: 'Resumen de turnos', historial: [{ rol: 'usuario', contenido: dato }] },
+      { mensaje: 'Resumen de turnos', historial: [{ rol: 'aura', contenido: dato }] }
+    ]) {
+      const result = await request('aura/mensaje', 422, token, body);
+      assert.equal(result.codigo, 'AURA_DATOS_SENSIBLES');
+      assert.equal(JSON.stringify(result).includes(dato), false);
+    }
+  });
   await t.test('Sin proveedor configurado AURA permanece inactiva', async () => {
     assert.equal((await request('aura/estado', 200, token)).habilitada, false);
     await request('aura/mensaje', 503, token, { mensaje: 'Consulta de prueba' });
@@ -133,9 +145,9 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     { nombre_usuario: adminName, contrasena: adminPassword });
   const admin = adminLogin.access_token;
   const departamento = { codigo: 'QA01', nombre: 'Departamento de prueba' };
-  const confirm = async () => {
+  const confirm = async (ruta = '/api/departamentos') => {
     const result = await request('auth/confirmar-operacion', 200, admin, {
-      metodo: 'POST', ruta: '/api/departamentos', contrasena: adminPassword
+      metodo: 'POST', ruta, contrasena: adminPassword
     });
     assert.equal(result.expira_en_segundos, 60);
     assert.ok(result.confirmacion);
@@ -164,6 +176,15 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
     assert.equal(update.rowCount, 1);
     await request('departamentos', 428, admin, { ...departamento, codigo: 'QA02' }, confirmation);
     assert.equal(await count('SELECT count(*)::int AS n FROM sigpmat.departamentos'), 1);
+  });
+  await t.test('Una confirmación no sustituye una propuesta válida de AURA', async () => {
+    const body = { ticket: 'x'.repeat(120) };
+    await request('aura/ejecutar', 428, admin, body);
+    const confirmation = await confirm('/api/aura/ejecutar');
+    await request('aura/ejecutar', 410, admin, body, confirmation);
+    await request('aura/ejecutar', 428, admin, body, confirmation);
+    assert.equal(await count('SELECT count(*)::int AS n FROM sigpmat.turnos'), 0);
+    assert.equal(await count('SELECT count(*)::int AS n FROM sigpmat.empleados'), 0);
   });
   await t.test('La auditoría registra altas y rechazos sin guardar contraseñas', async () => {
     // El hook onResponse puede terminar después de la respuesta HTTP.

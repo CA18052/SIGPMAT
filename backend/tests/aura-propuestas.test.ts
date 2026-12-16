@@ -22,7 +22,7 @@ test('ticket falsificado y rutas no autorizadas se rechazan',()=>{
     codigo_empleado:'DEMO-TEMP-01'
   },'Alta');
   assert.ok(verificarPropuesta(p.ticket,'1'));
-  assert.equal(verificarPropuesta(p.ticket.slice(0,-3)+'AAA','1'),null);
+  assert.equal(verificarPropuesta(alterarFirma(p.ticket),'1'),null);
   const inadecuado=crearPropuesta('1','crear_empleado','/api/admin/usuarios',{},'Autousuario');
   assert.equal(verificarPropuesta(inadecuado.ticket,'1'),null);
 });
@@ -36,11 +36,24 @@ test('asignación solo puede apuntar al endpoint permitido',()=>{
   assert.equal(verificarPropuesta(inadecuado.ticket,'8'),null);
 });
 
-test('tickets expirados, texto malformado y objetos inesperados se rechazan',()=>{
+test('tickets malformados o con firma alterada se rechazan',()=>{
   assert.equal(verificarPropuesta('basura','1'),null);
   assert.equal(verificarPropuesta('x'.repeat(3700),'1'),null);
   const p=crearPropuesta('1','crear_turno','/api/turnos',{},'Turno');
-  const partes=p.ticket.split('.');
-  assert.equal(partes.length,2);
-  assert.equal(verificarPropuesta(partes[0]+'.'+partes[1].slice(0,-1)+'x','1'),null);
+  assert.equal(verificarPropuesta(alterarFirma(p.ticket),'1'),null);
+});
+
+function alterarFirma(ticket: string): string {
+  return ticket.slice(0, -1) + (ticket.endsWith('x') ? 'y' : 'x');
+}
+
+test('El ticket vence exactamente a los cinco minutos', t => {
+  const inicio = Date.UTC(2026, 11, 15);
+  const reloj = t.mock.method(Date, 'now', () => inicio);
+  const p = crearPropuesta('1', 'crear_turno', '/api/turnos', {}, 'Turno');
+  assert.equal(p.expira_en_segundos, 300);
+  reloj.mock.mockImplementation(() => inicio + 299999);
+  assert.ok(verificarPropuesta(p.ticket, '1'));
+  reloj.mock.mockImplementation(() => inicio + 300000);
+  assert.equal(verificarPropuesta(p.ticket, '1'), null);
 });
