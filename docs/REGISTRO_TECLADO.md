@@ -31,3 +31,15 @@ Chromium 158.0.8127.0 · Playwright · 2026-12-16. Zoom CSS aplicado a la raíz 
 Antes, en 122f9f0, el paso 2 dejaba el borde inferior del botón enfocado a 821 y 804 px en las dos primeras ventanas, fuera de los 800 px visibles. La alerta persistía tras la corrección. Después del ajuste, en los tres recorridos el foco regresó al campo de repetición, la alerta quedó visible y desapareció al corregir. Se verificaron Tab y Mayús+Tab, el resaltado de los campos, el contorno de los botones, el regreso al inicio y la ausencia de desbordamiento horizontal. Se comprobó el texto en el árbol de accesibilidad, sin probar la lectura en voz alta ni el teclado de un teléfono.
 
 Before the fix at step 2 on 122f9f0, the focused button extended to 821 and 804 px in the first two windows, beyond the visible 800 px. The message remained after correction. All three retests showed focus returning to confirmation and a visible alert that cleared on correction. Forward and reverse navigation, input focus rings, button outlines, return to login and absence of horizontal overflow were verified. The alert text was checked in the accessibility tree. Screen reader audio and on-device keyboards were not tested.
+
+## Prueba en teléfono / Physical phone test · [#62](https://github.com/CA18052/SIGPMAT/issues/62)
+
+Con el frontend compilado, usa una red privada de confianza y reemplaza IP_LAN por la dirección local del equipo. Desde la raíz, sirve únicamente la carpeta compilada con Python 3. No inicies la API ni abras puertos en el router.
+
+```sh
+python3 -m http.server 4173 --bind IP_LAN --directory frontend/dist
+```
+
+Abre `http://IP_LAN:4173/` en el teléfono. Activa VoiceOver o TalkBack y sigue el recorrido anterior mediante gestos. Mantén abierto el teclado al comprobar el campo. Repite en vertical y horizontal. Detén el servidor con Ctrl+C. Anota en #62 la versión de SIGPMAT, sistema, navegador, lector, orientación, qué se oyó, si el campo quedó visible y si pudiste corregir y volver al inicio. Omite datos personales y direcciones de red.
+
+On a trusted private network, replace IP_LAN with your computer’s private address and run the command above from the repository root after building the frontend. Serve only the compiled directory, without an API or router changes. Open the URL on a phone. Follow the steps above using VoiceOver or TalkBack gestures in both orientations. Check the field with the keyboard open. Stop with Ctrl+C. In #62 report the app version, OS, browser, reader, orientation, announcement, visibility, correction and return to login. Omit personal data and network addresses.

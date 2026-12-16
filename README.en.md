@@ -1,5 +1,7 @@
 # SIGPMAT
 
+**0.7.0** · [Releases](https://github.com/CA18052/SIGPMAT/releases) · [Validate an installation](docs/VALIDACION.md#english)
+
 [Español](README.md) · [Demo](https://sigpmat-demo.onrender.com/) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Testing](docs/TESTING.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md#english) · [Credits](AUTHORS.md#english)
 
 SIGPMAT is a Spanish-language application for hospital staff and shift management. It was developed for Software Analysis and Design II at the University of El Salvador, Facultad Multidisciplinaria de Occidente. This academic demonstration uses synthetic data. Do not enter real employee or patient information.
@@ -51,7 +53,7 @@ See the [project record](docs/OPEN_SOURCE.md) for attribution and remaining chec
 
 ## Feedback
 
-For a first contribution, see the [validation milestone](https://github.com/CA18052/SIGPMAT/milestone/1). Ask setup questions or share ideas in [Discussions](https://github.com/CA18052/SIGPMAT/discussions).
+For a first contribution, see the [mobile sign-up test](https://github.com/CA18052/SIGPMAT/issues/62). Ask setup questions or share ideas in [Discussions](https://github.com/CA18052/SIGPMAT/discussions).
 
 See the [contributing guide](CONTRIBUTING.md#english), [code of conduct](CODE_OF_CONDUCT.md) and [material inventory](docs/PROVENANCE.md).
 

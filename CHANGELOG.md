@@ -1,5 +1,11 @@
 # Historial de cambios / Changelog
 
+## 0.7.0 · 2026-12-16
+
+Versión estable para demostraciones académicas con datos ficticios. Incluye los cambios de ambas candidatas. [#66](https://github.com/CA18052/SIGPMAT/pull/66) mantiene juntos los nombres y las cifras al imprimir cobertura en A4 y verifica que AURA rechace asignaciones si se cancela el turno antes de autorizar. Sin migraciones ni cambios incompatibles frente a rc.2. Siguen pendientes la prueba de [lector de pantalla en teléfono](https://github.com/CA18052/SIGPMAT/issues/62) y una instalación independiente. No se ha validado para uso clínico.
+
+Stable academic demo with synthetic data. Includes both candidates, keeps department names with their figures on A4 and tests rejection of AURA assignments when a shift is canceled before approval. No migration or breaking change since rc.2. Physical screen reader testing and independent installation remain open. Not validated for clinical use.
+
 ## 0.7.0-rc.2 · Candidata / Release candidate · 2026-12-16
 
 - [#60](https://github.com/CA18052/SIGPMAT/pull/60) mejora el contraste y los nombres accesibles. La tabla de cobertura admite desplazamiento con teclado. El ensayo de navegador usa datos sintéticos en tres tamaños de pantalla.
