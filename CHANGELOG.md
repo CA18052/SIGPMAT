@@ -2,9 +2,9 @@
 
 ## 0.7.0 · 2026-12-16
 
-Versión estable para demostraciones académicas con datos ficticios. Incluye los cambios de ambas candidatas. [#66](https://github.com/CA18052/SIGPMAT/pull/66) mantiene juntos los nombres y las cifras al imprimir cobertura en A4 y verifica que AURA rechace asignaciones si se cancela el turno antes de autorizar. Sin migraciones ni cambios incompatibles frente a rc.2. Siguen pendientes la prueba de [lector de pantalla en teléfono](https://github.com/CA18052/SIGPMAT/issues/62) y una instalación independiente. No se ha validado para uso clínico.
+El menú lateral permite desplazarse hasta «Cerrar sesión» en pantallas de poca altura. Versión estable para demostraciones académicas con datos ficticios. Incluye los cambios de ambas candidatas. [#66](https://github.com/CA18052/SIGPMAT/pull/66) mantiene juntos los nombres y las cifras al imprimir cobertura en A4 y verifica que AURA rechace asignaciones si se cancela el turno antes de autorizar. Sin migraciones ni cambios incompatibles frente a rc.2. Siguen pendientes la prueba de [lector de pantalla en teléfono](https://github.com/CA18052/SIGPMAT/issues/62) y una instalación independiente. No se ha validado para uso clínico.
 
-Stable academic demo with synthetic data. Includes both candidates, keeps department names with their figures on A4 and tests rejection of AURA assignments when a shift is canceled before approval. No migration or breaking change since rc.2. Physical screen reader testing and independent installation remain open. Not validated for clinical use.
+The sidebar scrolls to expose the sign-out button on short screens. Stable academic demo with synthetic data. Includes both candidates, keeps department names with their figures on A4 and tests rejection of AURA assignments when a shift is canceled before approval. No migration or breaking change since rc.2. Physical screen reader testing and independent installation remain open. Not validated for clinical use.
 
 ## 0.7.0-rc.2 · Candidata / Release candidate · 2026-12-16
 

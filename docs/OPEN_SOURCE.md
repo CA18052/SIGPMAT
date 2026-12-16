@@ -256,3 +256,7 @@ Rama `release/rc2-validation`. Las correcciones [#60](https://github.com/CA18052
 ### Fases 5–7 · Preparación de 0.7.0 · 16 de diciembre de 2026
 
 Rama `release/stable-070` sobre [#66](https://github.com/CA18052/SIGPMAT/pull/66) (7bba6f4). Se sincronizan manifiestos y lockfiles, historial, guías de entrada y seguimiento. Alcance académico con datos ficticios. Hito inicial 3/3 resueltos. Segundo grupo 2/3. En Chromium 158 con tacto simulado a 320×480, 390×460, 844×300, 360×640 y 390×844 se observaron campo y alerta visibles, corrección y regreso sin envíos. La [comprobación física](REGISTRO_TECLADO.md) y la [instalación independiente](VALIDACION.md) quedan abiertas. Registrar en el PR las pruebas del ZIP, la revisión final y el despliegue. Si hay regresión, restaurar en Render la última revisión comprobada y preparar un PR correctivo sin mover etiquetas.
+
+### Fases 4 y 5 · Corrección antes de etiquetar
+
+El recorrido completo en 5bff4a0 con Chromium a 1280 × 720, Fastify y PostgreSQL locales dejó «Cerrar sesión» a 799 px del borde superior sin desplazamiento en la barra lateral. Se descartó ese paquete para publicación. La rama `fix/sidebar-short-viewports` habilita desplazamiento vertical en escritorio y añade el cierre de sesión al ensayo de navegador en las tres ventanas. Se repitió el registro ficticio, acceso, consulta de turnos, salida mediante clic y recarga sin sesión. Sin migraciones ni dependencias nuevas. La etiqueta se reserva para la revisión corregida.
