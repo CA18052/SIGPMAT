@@ -35,4 +35,7 @@ function connectionOptions(): pg.PoolConfig {
   };
 }
 
+// Fragmento SQL fijo. La fecha de las adscripciones no depende de la zona de la conexión.
+export const fechaInstitucionalSQL = "(CURRENT_TIMESTAMP AT TIME ZONE 'America/El_Salvador')::date";
+
 export const pool = new Pool(connectionOptions());

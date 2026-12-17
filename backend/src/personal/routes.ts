@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { PoolClient } from 'pg';
-import { pool } from '../db.js';
+import { fechaInstitucionalSQL, pool } from '../db.js';
 import { autorizar } from '../auth/routes.js';
 
 // SIGPMAT v0.5: operaciones administrativas y consultas sujetas a RBAC.
@@ -90,11 +90,11 @@ async function comprobarVisualizacion(
        WHERE e.id_empleado = $1::bigint AND u.id_usuario = $2::bigint
          AND e.estado_vinculo = 'activo' AND j.estado_vinculo = 'activo'
          AND d.activo = TRUE
-         AND ed.fecha_inicio <= CURRENT_DATE
-         AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+         AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+         AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
          AND jefe_ed.es_jefe = TRUE
-         AND jefe_ed.fecha_inicio <= CURRENT_DATE
-         AND (jefe_ed.fecha_fin IS NULL OR jefe_ed.fecha_fin >= CURRENT_DATE)
+         AND jefe_ed.fecha_inicio <= ${fechaInstitucionalSQL}
+         AND (jefe_ed.fecha_fin IS NULL OR jefe_ed.fecha_fin >= ${fechaInstitucionalSQL})
      ) AS autorizado`,
     [idEmpleado, usuario.id_usuario]
   );
@@ -345,7 +345,7 @@ export function registrarRutasPersonalV05(app: FastifyInstance): void {
       try {
         await client.query('BEGIN');
         const { rows } = await client.query<{ futuro: boolean }>(
-          `SELECT ($1::date > CURRENT_DATE) AS futuro`, [b.fecha_efectiva]
+          `SELECT ($1::date > ${fechaInstitucionalSQL}) AS futuro`, [b.fecha_efectiva]
         );
         if (!rows[0]?.futuro) {
           await rollback(client);

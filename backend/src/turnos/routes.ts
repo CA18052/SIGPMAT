@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { PoolClient } from 'pg';
-import { pool } from '../db.js';
+import { fechaInstitucionalSQL, pool } from '../db.js';
 import { autorizar } from '../auth/routes.js';
 
 type Cuenta = { id_usuario: string; roles: string[] };
@@ -66,7 +66,7 @@ async function areaAutorizada(usuario: Cuenta, idDepartamento: string) {
     "JOIN sigpmat.departamentos d ON d.id_departamento=ed.id_departamento " +
     "WHERE u.id_usuario=$1::bigint AND ed.id_departamento=$2::bigint " +
     "AND e.estado_vinculo='activo' AND d.activo=TRUE AND ed.es_jefe=TRUE " +
-    "AND ed.fecha_inicio<=CURRENT_DATE AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=CURRENT_DATE)) AS autorizado",
+    `AND ed.fecha_inicio<=${fechaInstitucionalSQL} AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=${fechaInstitucionalSQL})) AS autorizado`,
     [usuario.id_usuario, idDepartamento]
   );
   return rows[0]?.autorizado === true;
@@ -126,8 +126,8 @@ export function registrarRutasTurnos(app: FastifyInstance): void {
           JOIN sigpmat.empleado_departamento ed ON ed.id_empleado=e.id_empleado
           WHERE u.id_usuario=$2::bigint
             AND e.estado_vinculo='activo' AND ed.id_departamento=t.id_departamento
-            AND ed.es_jefe=TRUE AND ed.fecha_inicio<=CURRENT_DATE
-            AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=CURRENT_DATE)
+            AND ed.es_jefe=TRUE AND ed.fecha_inicio<=${fechaInstitucionalSQL}
+            AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=${fechaInstitucionalSQL})
         )
       )
       AND (
