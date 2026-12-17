@@ -1,3 +1,4 @@
+import { probarTurnos } from './turnos.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -188,6 +189,9 @@ const browser = await chromium.launch(process.env.CHROME_BIN
   ? { executablePath: process.env.CHROME_BIN } : { channel: 'chrome' });
 try {
   console.log('Chromium', browser.version());
+  for (const zone of ['America/El_Salvador', 'Europe/Madrid', 'Asia/Tokyo']) {
+    await probarTurnos(browser, zone);
+  }
   // Mismo instante antes de medianoche en El Salvador y cambio de año en Madrid.
   for (const [width, zone] of [[320, 'America/El_Salvador'], [390, 'Europe/Madrid']]) {
     await testViewport(browser, width, zone, '2027-01-01T03:00:00Z', '2026-12-24', '2027-01-30');
