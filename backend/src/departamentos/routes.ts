@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { pool } from '../db.js';
+import { fechaInstitucionalSQL, pool } from '../db.js';
 import { autorizar } from '../auth/routes.js';
 
 type DeptRow = {
@@ -36,8 +36,8 @@ async function tieneJefaturaVigente(idUsuario: string, idDepto: string): Promise
           AND ed.id_departamento = $2::bigint
           AND e.estado_vinculo = 'activo'
           AND ed.es_jefe = TRUE
-          AND ed.fecha_inicio <= CURRENT_DATE
-          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+          AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
           AND d.activo = TRUE
      ) AS autorizado`,
     [idUsuario, idDepto]
@@ -81,8 +81,8 @@ export function registrarRutasDepartamentos(app: FastifyInstance): void {
                    FROM sigpmat.empleado_departamento ed
                    JOIN sigpmat.empleados e ON e.id_empleado=ed.id_empleado
                   WHERE ed.id_departamento=d.id_departamento AND e.estado_vinculo='activo'
-                    AND ed.fecha_inicio<=CURRENT_DATE
-                    AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=CURRENT_DATE)) AS empleados_activos
+                    AND ed.fecha_inicio<=${fechaInstitucionalSQL}
+                    AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=${fechaInstitucionalSQL})) AS empleados_activos
          FROM sigpmat.departamentos d
         WHERE d.activo = TRUE
           AND (
@@ -95,8 +95,8 @@ export function registrarRutasDepartamentos(app: FastifyInstance): void {
                  AND ed.id_departamento = d.id_departamento
                  AND e.estado_vinculo = 'activo'
                  AND ed.es_jefe = TRUE
-                 AND ed.fecha_inicio <= CURRENT_DATE
-                 AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+                 AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+                 AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
             )
           )
         ORDER BY d.codigo`,
@@ -133,8 +133,8 @@ export function registrarRutasDepartamentos(app: FastifyInstance): void {
            ON ed.id_empleado = e.id_empleado
         WHERE ed.id_departamento = $1::bigint
           AND e.estado_vinculo = 'activo'
-          AND ed.fecha_inicio <= CURRENT_DATE
-          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+          AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
         ORDER BY e.codigo_empleado, e.id_empleado::text`,
       [id]
     );

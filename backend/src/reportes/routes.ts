@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { pool } from '../db.js';
+import { fechaInstitucionalSQL, pool } from '../db.js';
 import { autorizar } from '../auth/routes.js';
 
 type Usuario = { id_usuario:string; roles:string[] };
@@ -31,8 +31,8 @@ async function departamentoAutorizado(u:Usuario,departamento:string){
        JOIN sigpmat.departamentos d ON d.id_departamento=ed.id_departamento
        WHERE u.id_usuario=$1::bigint AND ed.id_departamento=$2::bigint
          AND j.estado_vinculo='activo' AND d.activo=TRUE AND ed.es_jefe=TRUE
-         AND ed.fecha_inicio<=CURRENT_DATE
-         AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=CURRENT_DATE)
+         AND ed.fecha_inicio<=${fechaInstitucionalSQL}
+         AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=${fechaInstitucionalSQL})
     ) AS permitido`,[u.id_usuario,departamento]);
   return r.rows[0]?.permitido===true;
 }
@@ -74,8 +74,8 @@ export function registrarRutasReportes(app:FastifyInstance):void {
             JOIN sigpmat.empleado_departamento ed ON ed.id_empleado=j.id_empleado
             WHERE u.id_usuario=$2::bigint AND j.estado_vinculo='activo'
               AND ed.es_jefe=TRUE AND ed.id_departamento=d.id_departamento
-              AND ed.fecha_inicio<=CURRENT_DATE
-              AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=CURRENT_DATE)
+              AND ed.fecha_inicio<=${fechaInstitucionalSQL}
+              AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=${fechaInstitucionalSQL})
           )
         )
       ),

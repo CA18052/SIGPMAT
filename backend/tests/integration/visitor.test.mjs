@@ -1,3 +1,4 @@
+import { comprobarJefatura } from './jefatura.mjs';
 import manifest from '../../package.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -451,6 +452,9 @@ test('Permisos de visitante y administrador en PostgreSQL', { timeout: 30000 }, 
       }
     });
   }
+
+  await t.test('La jefatura vigente se determina por el día de El Salvador', () =>
+    comprobarJefatura({ db, request, startApi, actor: adminUser.rows[0].id_usuario }));
 
   const stopPersonal = await startApi();
   await t.test('AURA exige autorización para dar de alta y asignar personal', async t => {

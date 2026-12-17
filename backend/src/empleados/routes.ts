@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { pool } from '../db.js';
+import { fechaInstitucionalSQL, pool } from '../db.js';
 import { autorizar } from '../auth/routes.js';
 
 /**
@@ -94,8 +94,8 @@ async function puedeVerDepartamento(cuenta: Cuenta, idDepto: string) {
           AND d.activo = TRUE
           AND ed.id_departamento = $2::bigint
           AND ed.es_jefe = TRUE
-          AND ed.fecha_inicio <= CURRENT_DATE
-          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+          AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
      ) AS autorizado`,
     [cuenta.id_usuario, idDepto]
   );
@@ -119,11 +119,11 @@ async function esEmpleadoVisible(cuenta: Cuenta, idEmpleado: string): Promise<bo
           AND e.estado_vinculo = 'activo'
           AND jefe.estado_vinculo = 'activo'
           AND d.activo = TRUE
-          AND ed.fecha_inicio <= CURRENT_DATE
-          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+          AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+          AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
           AND jefe_ed.es_jefe = TRUE
-          AND jefe_ed.fecha_inicio <= CURRENT_DATE
-          AND (jefe_ed.fecha_fin IS NULL OR jefe_ed.fecha_fin >= CURRENT_DATE)
+          AND jefe_ed.fecha_inicio <= ${fechaInstitucionalSQL}
+          AND (jefe_ed.fecha_fin IS NULL OR jefe_ed.fecha_fin >= ${fechaInstitucionalSQL})
      ) AS autorizado`,
     [idEmpleado, cuenta.id_usuario]
   );
@@ -182,8 +182,8 @@ export function registrarRutasEmpleados(app: FastifyInstance): void {
                     SELECT 1 FROM sigpmat.empleado_departamento ed
                     WHERE ed.id_empleado = e.id_empleado
                       AND ed.id_departamento = $1::bigint
-                      AND ed.fecha_inicio <= CURRENT_DATE
-                      AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+                      AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+                      AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
                   )
                 )
             AND ($4::varchar IS NULL OR c.nombre=$4::varchar)
@@ -205,11 +205,11 @@ export function registrarRutasEmpleados(app: FastifyInstance): void {
                          AND u.id_usuario = $3::bigint
                          AND d.activo = TRUE
                          AND jefe.estado_vinculo = 'activo'
-                         AND ed.fecha_inicio <= CURRENT_DATE
-                         AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+                         AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+                         AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
                          AND jefe_ed.es_jefe = TRUE
-                         AND jefe_ed.fecha_inicio <= CURRENT_DATE
-                         AND (jefe_ed.fecha_fin IS NULL OR jefe_ed.fecha_fin >= CURRENT_DATE)
+                         AND jefe_ed.fecha_inicio <= ${fechaInstitucionalSQL}
+                         AND (jefe_ed.fecha_fin IS NULL OR jefe_ed.fecha_fin >= ${fechaInstitucionalSQL})
                     )
                   )
                 )
@@ -262,8 +262,8 @@ export function registrarRutasEmpleados(app: FastifyInstance): void {
            FROM sigpmat.empleado_departamento ed
            JOIN sigpmat.departamentos d ON d.id_departamento = ed.id_departamento
           WHERE ed.id_empleado = $1::bigint
-            AND ed.fecha_inicio <= CURRENT_DATE
-            AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= CURRENT_DATE)
+            AND ed.fecha_inicio <= ${fechaInstitucionalSQL}
+            AND (ed.fecha_fin IS NULL OR ed.fecha_fin >= ${fechaInstitucionalSQL})
             AND (
               $2::boolean OR EXISTS (
                 SELECT 1 FROM sigpmat.usuarios u
@@ -274,8 +274,8 @@ export function registrarRutasEmpleados(app: FastifyInstance): void {
                   AND e_j.estado_vinculo = 'activo'
                   AND j.id_departamento = ed.id_departamento
                   AND j.es_jefe = TRUE
-                  AND j.fecha_inicio <= CURRENT_DATE
-                  AND (j.fecha_fin IS NULL OR j.fecha_fin >= CURRENT_DATE)
+                  AND j.fecha_inicio <= ${fechaInstitucionalSQL}
+                  AND (j.fecha_fin IS NULL OR j.fecha_fin >= ${fechaInstitucionalSQL})
               )
             )
           ORDER BY d.codigo`,
@@ -361,7 +361,7 @@ export function registrarRutasEmpleados(app: FastifyInstance): void {
         await client.query(
           `INSERT INTO sigpmat.empleado_departamento
               (id_empleado, id_departamento, fecha_inicio, es_jefe)
-           VALUES ($1::bigint, $2::bigint, CURRENT_DATE, FALSE)`,
+           VALUES ($1::bigint, $2::bigint, ${fechaInstitucionalSQL}, FALSE)`,
           [nuevo.id_empleado, data.id_departamento]
         );
         await client.query('COMMIT');

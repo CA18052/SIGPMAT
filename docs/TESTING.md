@@ -88,6 +88,12 @@ La integración inicia la API con sesiones PostgreSQL en UTC y America/El_Salvad
 
 Suggestions and API assignments use Salvadoran calendar dates for specialty validity. A shift ending at midnight excludes the next day. A shift continuing into that day requires coverage for both dates. Integration runs with UTC and Salvadoran database sessions, including a rejected AURA proposal. The transaction-local time zone applies only to the API write. Direct SQL writers retain their own session settings.
 
+### Calendario de adscripciones / Department membership dates
+
+La suite de integración contrasta las fechas inclusivas de adscripción con el calendario de America/El_Salvador. Comprueba directorio, ficha, especialidades, turnos y cobertura con datos sintéticos en PostgreSQL desechable.
+
+The integration suite checks inclusive membership dates against the Salvadoran calendar using synthetic records and disposable PostgreSQL.
+
 ## Respuestas HTTP / HTTP responses
 
 La suite comprueba en las peticiones de la API que Cache-Control tenga el valor no-store, X-Content-Type-Options use nosniff y Referrer-Policy use no-referrer. Incluye respuestas de éxito, errores de permisos y una ruta desconocida. Fastify conserva no-cache para el HTML y una hora de caché para recursos estáticos entregados correctamente.

@@ -1,5 +1,5 @@
 import type { FastifyInstance } from 'fastify';
-import { pool } from '../db.js';
+import { fechaInstitucionalSQL, pool } from '../db.js';
 import { crearPropuesta } from './propuestas.js';
 
 export type ActorAura = {id_usuario:string;nombre_usuario:string;roles:string[]};
@@ -29,8 +29,8 @@ async function areaPermitida(u:ActorAura,id:string,escritura:boolean){
       JOIN sigpmat.empleado_departamento ed ON ed.id_empleado=e.id_empleado
       WHERE u.id_usuario=$1::bigint AND e.estado_vinculo='activo'
         AND ed.id_departamento=$2::bigint AND ed.es_jefe=TRUE
-        AND ed.fecha_inicio<=CURRENT_DATE
-        AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=CURRENT_DATE)
+        AND ed.fecha_inicio<=${fechaInstitucionalSQL}
+        AND (ed.fecha_fin IS NULL OR ed.fecha_fin>=${fechaInstitucionalSQL})
     ) AS permitido
   `,[u.id_usuario,id]);
   return rows[0]?.permitido===true;
