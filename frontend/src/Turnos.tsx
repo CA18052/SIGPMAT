@@ -3,6 +3,8 @@ import type { FormEvent } from 'react';
 import { ApiError, requestApi } from './api';
 import type { Departamento, Empleado } from './api';
 
+import { horarioInicial, instanteTurno, localFecha, textoFecha } from './horarioTurnos';
+
 type Cargo = { id_cargo: string; nombre: string; categoria: string };
 type Especialidad = { id_especialidad: string; nombre: string; codigo: string };
 type PersonalTurno = {id_empleado:string;codigo_empleado:string;nombre_completo:string};
@@ -41,26 +43,10 @@ type Formulario = {
   cupos_requeridos: string; prioridad: string;
 };
 
-const formatoFecha = new Intl.DateTimeFormat('es-SV', {
-  day: '2-digit', month: 'short', year: 'numeric',
-  hour: '2-digit', minute: '2-digit', hour12: true
-});
-const textoFecha = (fecha: string) => formatoFecha.format(new Date(fecha));
-
-function localFecha(fecha: Date) {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return fecha.getFullYear() + '-' + p(fecha.getMonth() + 1) + '-' +
-    p(fecha.getDate()) + 'T' + p(fecha.getHours()) + ':' + p(fecha.getMinutes());
-}
-
 function formInicial(): Formulario {
-  const inicio = new Date(Date.now() + 86400000);
-  inicio.setHours(8, 0, 0, 0);
-  const fin = new Date(inicio.getTime() + 8 * 60 * 60 * 1000);
   return {
     id_departamento: '', id_cargo: '', id_especialidad: '',
-    tipo_turno: 'diurno', inicio_at: localFecha(inicio),
-    fin_at: localFecha(fin), cupos_requeridos: '1', prioridad: 'normal'
+    tipo_turno: 'diurno', ...horarioInicial(), cupos_requeridos: '1', prioridad: 'normal'
   };
 }
 
@@ -200,8 +186,8 @@ export default function Turnos({
     if (procesando) return;
     setError(''); setMensaje(''); setProcesando(true);
     try {
-      const inicio = new Date(formulario.inicio_at);
-      const fin = new Date(formulario.fin_at);
+      const inicio = instanteTurno(formulario.inicio_at);
+      const fin = instanteTurno(formulario.fin_at);
       if (!Number.isFinite(inicio.getTime()) || !Number.isFinite(fin.getTime())) {
         throw new Error('Revisa las fechas del turno');
       }
@@ -326,6 +312,7 @@ export default function Turnos({
         <div className="shift-intro">
           <span className="eyebrow">PLANIFICACIÓN</span>
           <h2>Calendario de turnos</h2>
+          <p>Hora de El Salvador (UTC−06:00)</p>
           <p>{soloLectura ? 'Consulta la cobertura y el personal asignado a cada turno.' : 'Organiza turnos, define los cupos y asigna personal por departamento.'}</p>
         </div>
         {!soloLectura && <button type="button" className="button primary" onClick={() => {
@@ -379,12 +366,12 @@ export default function Turnos({
               {especialidades.map(s=><option key={s.id_especialidad} value={s.id_especialidad}>{s.nombre}</option>)}
             </select>
           </label>
-          <label>Inicio
-            <input required type="datetime-local" value={formulario.inicio_at}
+          <label>Inicio (hora de El Salvador)
+            <input required type="datetime-local" step={formulario.inicio_at.length > 16 ? 0.001 : 60} value={formulario.inicio_at}
               onChange={e=>setFormulario(f=>({...f,inicio_at:e.target.value}))}/>
           </label>
-          <label>Finalización
-            <input required type="datetime-local" value={formulario.fin_at}
+          <label>Finalización (hora de El Salvador)
+            <input required type="datetime-local" step={formulario.fin_at.length > 16 ? 0.001 : 60} value={formulario.fin_at}
               onChange={e=>setFormulario(f=>({...f,fin_at:e.target.value}))}/>
           </label>
           <label>Cupos requeridos
@@ -491,7 +478,7 @@ export default function Turnos({
         <section className="drawer" role="dialog" aria-modal="true" aria-label="Detalle del turno">
           <div className="drawer-header"><span className="eyebrow">TURNO #{detalle.turno.id_turno}</span><button type="button" className="icon-btn" aria-label="Cerrar detalle" onClick={()=>setDetalle(null)}>✕</button></div>
           <h2>{detalle.turno.departamento}</h2>
-          <p className="muted">{textoFecha(detalle.turno.inicio_at)} — {textoFecha(detalle.turno.fin_at)}</p>
+          <p className="muted">Hora de El Salvador · {textoFecha(detalle.turno.inicio_at)} — {textoFecha(detalle.turno.fin_at)}</p>
           <span className={'status '+(detalle.turno.estado==='abierto'?'status-green':'status-amber')}>{detalle.turno.estado}</span>
           <div className="divider"/>
           <h3>Requerimientos de cobertura</h3>

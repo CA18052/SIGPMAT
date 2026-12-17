@@ -62,6 +62,14 @@ Para repetir la medición con c8 12 disponible en el PATH, ejecuta desde la raí
 
 Los porcentajes no miden la cobertura global de la aplicación en producción. Prioriza las reglas de negocio y los límites de autorización sobre el aumento de un porcentaje aislado.
 
+## Horarios de turnos / Shift times
+
+Los campos de inicio y fin, el listado y el detalle usan la hora de El Salvador. Al crear o editar, la interfaz interpreta estos campos con el desplazamiento de esta instalación (UTC−06:00) y envía instantes UTC a la API. El cambio no modifica turnos existentes. Para configurar otra zona habría que adaptar también la conversión de entrada y las reglas del servidor.
+
+Con la interfaz compilada, `npm --prefix frontend run test:browser` comprueba el formulario con sesiones de Chromium en El Salvador, Madrid y Tokio. Se interceptan las solicitudes con datos sintéticos. El turno nocturno del 25 de marzo de 2028 a las 21:30 hasta las 02:30 del día siguiente debe producir 03:30 y 08:30 UTC del 26 tanto en POST como en PATCH. La hora final existe en El Salvador aunque el navegador de Madrid salte esa hora. Las pruebas unitarias incluyen año bisiesto y precisión de edición.
+
+Shift inputs, list and details use Salvadoran time. The browser test intercepts requests and checks creation and editing across three browser time zones. Both operations must send the same UTC instants. This installation uses UTC−06:00 for input. Other institutions would need coordinated frontend and server changes.
+
 ## Cobertura de turnos / Shift coverage
 
 Al abrir Reportes, la fecha de referencia es el día en America/El_Salvador. El intervalo inicial abarca desde siete días antes hasta treinta días después. Chromium comprueba el cambio de año desde El Salvador y Madrid y el 29 de febrero desde UTC. Las fechas elegidas manualmente se envían sin conversión.
